@@ -84,11 +84,14 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
             <h2 id={`h-${s.heading}`} className="font-serif text-3xl tracking-tight">
               {s.heading}
             </h2>
-            <div className="mt-4 space-y-4 text-[17px] leading-relaxed">
-              {s.body.map((para) => (
-                <p key={para}>{para}</p>
-              ))}
-            </div>
+            {s.body && s.body.length > 0 && (
+              <div className="mt-4 space-y-4 text-[17px] leading-relaxed">
+                {s.body.map((para) => (
+                  <p key={para}>{para}</p>
+                ))}
+              </div>
+            )}
+            {s.diagram && <Diagram name={s.diagram} />}
             {s.bullets && (
               <ul className="mt-5 space-y-2.5 text-[17px] leading-relaxed">
                 {s.bullets.map((b) => (
@@ -99,7 +102,6 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
                 ))}
               </ul>
             )}
-            {s.diagram && <Diagram name={s.diagram} />}
             {s.image && <Media img={s.image} className="mt-8" sizes="(min-width: 768px) 768px, 100vw" />}
           </section>
         ))}

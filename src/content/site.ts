@@ -21,7 +21,7 @@ export type Link = { label: string; href: string };
 
 export type Section = {
   heading: string;
-  body: string[];
+  body?: string[];
   bullets?: string[];
   /** Name of a built-in diagram to render in this section. */
   diagram?: "flutter-migration" | "music-pipeline" | "rpg-chain";
@@ -111,78 +111,159 @@ export const projects: Project[] = [
   {
     slug: "ai-music-recs",
     title: "AI Music Recs",
-    kicker: "Side project · Flutter + GenAI",
+    kicker: "Side project · Juxeboxd · Flutter + GenAI",
     summary:
-      "Full-stack Flutter app that analyzes user reviews to deliver dynamic, taste-specific music recommendations via a RAG pipeline and multi-step prompt chaining across OpenAI models, with Claude for long-form writing.",
-    year: "",
-    role: "Solo — design and engineering",
-    stack: ["Flutter", "Dart", "Firebase", "Firestore", "OpenAI API", "Claude API", "RAG", "Prompt chaining"],
+      "A social music-review app in Flutter whose “For You” feed learns each listener’s taste from what they write. It turns review text into OpenAI embeddings, scores candidates locally, reranks them with an LLM, and recalibrates itself from what users actually engage with.",
+    year: "Aug 2024 – Apr 2026",
+    role: "Solo — product, design, and engineering",
+    stack: [
+      "Flutter",
+      "Dart",
+      "Riverpod",
+      "Firebase",
+      "Firestore",
+      "OpenAI embeddings",
+      "GPT-4o mini",
+      "Spotify API",
+      "MusicBrainz",
+      "GitHub Actions",
+      "Claude Code",
+    ],
     links: [{ label: "GitHub", href: "https://github.com/rhenry7/jukebox" }],
+    highlight: "A 3-stage recommender: deterministic scoring, LLM reranking, and weights that recalibrate from real outcomes",
     cover: { alt: "AI Music Recs app screens", label: "AI Music Recs — app screens", ratio: 16 / 10 },
     sections: [
       {
         heading: "Overview",
         body: [
-          "A full-stack Flutter app that analyzes what users write in their reviews and turns it into recommendations specific to their taste, rather than generic \"people also liked\" lists.",
+          "Juxeboxd is a social app for reviewing albums and songs. Listeners write reviews, follow friends, comment, build playlists (“crates”), and see their own listening analytics, including a genre breakdown and a review heatmap.",
+          "The core is the “For You” feed. Instead of “people also liked” lists, it recommends based on what each person actually writes about music.",
         ],
-        image: { alt: "Review and recommendation screens", label: "Review + recommendation screens", ratio: 16 / 9 },
+        image: { alt: "Review feed and For You recommendation screens", label: "Review feed + For You screens", ratio: 16 / 9 },
       },
       {
-        heading: "How it works",
+        heading: "How the recommender works",
         body: [
-          "Recommendations come from a retrieval-augmented generation (RAG) pipeline and multi-step prompt chaining across OpenAI models. Claude handles the long-form writing.",
+          "The pipeline applies ideas from Trey Grainger’s AI-Powered Search. Cheap, deterministic scoring narrows the field, and the LLM only sees a short, high-quality list.",
         ],
         diagram: "music-pipeline",
+        bullets: [
+          "Signals: explicit reviews and ratings, plus implicit clicks, dismissals, searches, and views, batched and written to Firestore without blocking the UI.",
+          "Taste vector: each review is embedded with text-embedding-3-large, and a user’s vector is the rating-weighted average of their review embeddings. It’s cached in Firestore and refreshed incrementally.",
+          "Stage 1: local scoring weighted across genre (40%), artist (25%), album (10%), community rating (15%), and recency (10%, decaying over 90 days).",
+          "Stage 2: drop reviews in genres the user dislikes and keep the top-scoring shortlist.",
+          "Stage 3: GPT-4o mini reranks the shortlist, using the user’s own review text and taste profile as retrieved context to judge semantic fit rather than tag overlap.",
+        ],
       },
       {
-        heading: "Stack",
-        body: ["Flutter on the client, Firebase and Firestore on the backend, and the OpenAI and Claude APIs for generation."],
+        heading: "Why embeddings",
+        body: [
+          "Keywords miss meaning. “Incredible energy, makes me want to dance” and “great workout vibe, perfect beats” describe the same taste but share no words. Embeddings capture that similarity, and at roughly 50 tokens per review, embedding a user’s full history costs fractions of a cent.",
+        ],
+      },
+      {
+        heading: "Learning from its own mistakes",
+        body: [
+          "Every recommendation shown is logged. When a user later reviews, clicks, or ignores it, the outcome is recorded as reviewed positively, reviewed negatively, clicked without review, or ignored. The app then recalibrates each signal’s weight by how often it actually predicted a positive outcome, a lightweight, client-side form of learning to rank.",
+        ],
+      },
+      {
+        heading: "Cost and reliability",
+        bullets: [
+          "Caching at every layer: a 15-minute results cache, taste profiles refreshed incrementally and at most every 7 days, and a local cache keyed to a signature of the user’s preferences.",
+          "Embeddings are batched into single API calls and fall back from text-embedding-3-large to -small when needed.",
+          "Very large histories are capped to recent reviews to keep analysis fast.",
+        ],
+      },
+      {
+        heading: "Building it with an AI agent",
+        body: [
+          "I built the app with Claude Code, guided by a project CLAUDE.md that encodes the rules an agent tends to break. For example, all screens must use one canonical review-card widget instead of re-inlining UI, and the auth-gating rules are spelled out for anonymous users. A separate design-system doc defines the visual language, an editorial “Digital Curator” look with strict token rules.",
+          "Around that: Riverpod for state, unit, widget, and integration tests run in GitHub Actions, a pinned Flutter version, and automatic web deploys to Firebase Hosting. Sign-in supports Google and Apple. Spotify, MusicBrainz, Discogs, and Wikipedia provide music metadata.",
+        ],
       },
     ],
   },
   {
     slug: "ai-dungeons-and-dragons",
     title: "AI Dungeons & Dragons",
-    kicker: "Side project · C# + GenAI",
+    kicker: "Side project · C# + OpenAI",
     summary:
-      "Procedurally generated text-based RPG that chains LLM prompts to produce coherent, stateful storylines, using OpenAI models for generation and Claude for narrative writing.",
-    year: "",
+      "A procedurally generated console RPG. Dice rolls pick the setting, enemy, and objective from curated story banks, and a chained GPT conversation acting as dungeon master turns them into a unique adventure every run.",
+    year: "Apr – Oct 2023",
     role: "Solo",
-    stack: ["C#", ".NET", "OpenAI API", "Claude API", "Prompt chaining"],
+    stack: ["C#", ".NET 7", "OpenAI API", "GPT-3.5 Turbo", "Prompt chaining"],
     links: [{ label: "GitHub", href: "https://github.com/rhenry7/text-rpg-adventure" }],
-    cover: { alt: "AI Dungeons & Dragons gameplay", label: "AI D&D — gameplay terminal", ratio: 16 / 10 },
+    highlight: "Game rules stay in code; the model only narrates",
+    cover: { alt: "AI Dungeons & Dragons gameplay in a terminal", label: "AI D&D — gameplay terminal", ratio: 16 / 10 },
     sections: [
       {
         heading: "Overview",
         body: [
-          "A procedurally generated text-based RPG. Each turn chains LLM prompts so the story stays coherent and remembers what happened before.",
+          "One of my first LLM projects, built in 2023. You create a character with Health, Strength, Speed, Magic, and Luck stats, then play through a four-chapter adventure: an intro, encounters, an optional side quest, and a final battle. No two runs are the same.",
         ],
         image: { alt: "Sample play session", label: "Sample play session", ratio: 16 / 9 },
       },
       {
         heading: "How it works",
-        body: ["OpenAI models handle generation and Claude handles narrative writing. Game state carries forward between turns."],
+        body: [
+          "Each chapter appends to a single chat conversation, so the model always has the full story so far. A system prompt casts it as the dungeon master.",
+        ],
         diagram: "rpg-chain",
+      },
+      {
+        heading: "Design decisions",
+        bullets: [
+          "Curated story banks of locations, enemy types, elements, objectives, NPCs, and combat verbs act as a small domain vocabulary. Dice rolls choose from them, so the model riffs on a coherent setup instead of inventing from nothing.",
+          "Outcomes are decided in code. Stats and dice rolls determine whether a side quest succeeds, how much you heal, or whether you fall in battle. The model then narrates the result, so the story can’t contradict the game state.",
+          "Some calls use low temperature and tight token limits to keep the prose short and on-script.",
+        ],
       },
     ],
   },
   {
     slug: "fatfowl",
     title: "FatFowl",
-    kicker: "Side project · Game dev",
-    summary: "A 2D game built in Godot with GDScript, featuring hand-drawn animations.",
-    year: "",
+    kicker: "Side project · Godot game",
+    summary:
+      "A hand-drawn, Greek-myth side-scroller built in Godot 4.5. You flap, dash, and shoot fire past Zeus’s fists, lightning storms, cyclopes, and harpies.",
+    year: "Dec 2025 – Present",
     role: "Solo — art, animation, and code",
-    stack: ["Godot", "GDScript", "Hand-drawn animation"],
-    links: [], // e.g. [{ label: "Play", href: "https://..." }]
+    stack: ["Godot 4.5", "GDScript", "Hand-drawn animation", "2D physics", "Parallax"],
+    links: [{ label: "GitHub", href: "https://github.com/rhenry7/fatfowl" }],
+    highlight: "About 480 hand-drawn frames and 60 GDScript files, all made solo",
     cover: { alt: "FatFowl gameplay", label: "FatFowl — gameplay still", ratio: 16 / 10 },
     sections: [
       {
         heading: "Overview",
         body: [
-          "A 2D game written in GDScript on the Godot engine. I drew every animation by hand, combining my illustration background with game programming.",
+          "You play a bird flying through an angry Zeus’s sky. Survive as long as you can by flapping against gravity, dashing, and shooting fire, while dodging his fists and finger gun, lightning bolts, cyclops eye beams, harpies, and a fireball-spitting snake boss.",
+        ],
+        image: { alt: "Gameplay with Zeus and lightning", label: "Gameplay — Zeus boss fight", ratio: 16 / 9 },
+      },
+      {
+        heading: "Hand-drawn art",
+        body: [
+          "I drew every sprite and animation frame myself, about 480 of them, from the bird’s flight cycle to Zeus’s face and punch animations, coins, power-up gems, and the game-over scroll. Layered parallax backgrounds and clouds give the sky depth.",
         ],
         image: { alt: "Hand-drawn animation frames", label: "Animation frames / sprite sheet", ratio: 16 / 9 },
+      },
+      {
+        heading: "Systems",
+        bullets: [
+          "Flight physics with clamped gravity and flap strength, plus a dash meter.",
+          "A fire attack governed by heat and cooldown.",
+          "Hearts with invincibility frames after a hit, and feathers as collectible lives.",
+          "Power-ups that permanently raise max hearts and flap strength, cut fire cooldown, or add a torch for more firepower.",
+          "Score pop-ups worth different points per enemy type, distance tracking, and end-of-run stats.",
+          "Time-based spawners for lightning, clouds, and bosses, plus pause and music toggles.",
+        ],
+      },
+      {
+        heading: "Tuning",
+        body: [
+          "Most of the work after the core loop was balancing. I iterated on gravity, flight speed, enemy speed, spawn counts, and enemy variety, including an overhaul that made flight easier and added downward movement. I tested each change by playing.",
+        ],
       },
     ],
   },
@@ -221,8 +302,8 @@ export const experience = [
 
 export const skills: { group: string; items: string[] }[] = [
   { group: "Languages", items: ["TypeScript", "JavaScript", "Dart", "C#", "Python", "HTML", "CSS"] },
-  { group: "Frontend & Mobile", items: ["React", "Next.js", "Redux", "React Native", "Flutter", "Provider", "Electron", "Storybook"] },
-  { group: "AI & LLM", items: ["Claude Code", "Cursor", "GitHub Copilot", "OpenAI API", "Claude API", "RAG", "Prompt chaining"] },
+  { group: "Frontend & Mobile", items: ["React", "Next.js", "Redux", "React Native", "Flutter", "Provider", "Riverpod", "Electron", "Storybook"] },
+  { group: "AI & LLM", items: ["Claude Code", "Cursor", "GitHub Copilot", "OpenAI API", "Embeddings", "RAG", "Prompt chaining"] },
   { group: "Testing & Tools", items: ["Jest", "React Testing Library", "TDD", "Kafka", "Firebase", "Git", "Figma"] },
 ];
 
