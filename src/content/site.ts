@@ -232,21 +232,36 @@ export const projects: Project[] = [
     stack: ["Godot 4.5", "GDScript", "Hand-drawn animation", "2D physics", "Parallax"],
     links: [{ label: "GitHub", href: "https://github.com/rhenry7/fatfowl" }],
     highlight: "About 480 hand-drawn frames and 60 GDScript files, all made solo",
-    cover: { alt: "FatFowl gameplay", label: "FatFowl — gameplay still", ratio: 16 / 10 },
+    cover: {
+      src: "/images/fatfowl-cover.jpg",
+      alt: "FatFowl gameplay",
+      label: "FatFowl — gameplay still",
+      ratio: 16 / 10,
+    },
     sections: [
       {
         heading: "Overview",
         body: [
           "You play a bird flying through an angry Zeus’s sky. Survive as long as you can by flapping against gravity, dashing, and shooting fire, while dodging his fists and finger gun, lightning bolts, cyclops eye beams, harpies, and a fireball-spitting snake boss.",
         ],
-        image: { alt: "Gameplay with Zeus and lightning", label: "Gameplay — Zeus boss fight", ratio: 16 / 9 },
+        image: {
+          src: "/images/fatfowl-zeus-boss-fight.jpg",
+          alt: "Gameplay with Zeus and lightning",
+          label: "Gameplay — Zeus boss fight",
+          ratio: 16 / 9,
+        },
       },
       {
         heading: "Hand-drawn art",
         body: [
           "I drew every sprite and animation frame myself, about 480 of them, from the bird’s flight cycle to Zeus’s face and punch animations, coins, power-up gems, and the game-over scroll. Layered parallax backgrounds and clouds give the sky depth.",
         ],
-        image: { alt: "Hand-drawn animation frames", label: "Animation frames / sprite sheet", ratio: 16 / 9 },
+        image: {
+          src: "/images/fatfowl-handdrawn-character.jpg",
+          alt: "Hand-drawn animation frames",
+          label: "Animation frames / sprite sheet",
+          ratio: 16 / 9,
+        },
       },
       {
         heading: "Systems",
@@ -307,14 +322,29 @@ export const skills: { group: string; items: string[] }[] = [
   { group: "Testing & Tools", items: ["Jest", "React Testing Library", "TDD", "Kafka", "Firebase", "Git", "Figma"] },
 ];
 
-/** Design Background grid — swap placeholders by adding `src`. */
+/**
+ * Design Background slider — one carousel, every slide shown at its own true
+ * aspect ratio (not cropped to a shared ratio) so each piece displays in full.
+ */
 export const designWork: Img[] = [
-  { alt: "Typography work", label: "Typography", ratio: 4 / 5 },
-  { alt: "Illustration work", label: "Illustration", ratio: 4 / 5 },
-  { alt: "Logo design", label: "Logos", ratio: 4 / 5 },
-  { alt: "Animation work", label: "Animation", ratio: 4 / 5 },
-  { alt: "Painting", label: "Painting", ratio: 4 / 5 },
-  { alt: "Mobile UX/UI design", label: "Mobile UX/UI", ratio: 4 / 5 },
+  { src: "/images/illustration-01.jpg", alt: "Mondrian-style robot illustration, front view", label: "Illustration", ratio: 1000 / 1554 },
+  { src: "/images/illustration-02.jpg", alt: "Four Mondrian-style robot variations", label: "Illustration", ratio: 1400 / 1127 },
+  { src: "/images/illustration-03.jpg", alt: "Three flat-illustration character portraits", label: "Illustration", ratio: 2500 / 1325 },
+  { src: "/images/illustration-04.jpg", alt: "Two flat-illustration character portraits", label: "Illustration", ratio: 2500 / 2496 },
+  { src: "/images/illustration-05.gif", alt: "Animated African-pattern illustration", label: "Illustration", ratio: 400 / 720 },
+  { src: "/images/illustration-06.jpg", alt: "Queen of Clubs and Queen of Spades playing-card illustrations", label: "Illustration", ratio: 1891 / 1492 },
+  { src: "/images/illustration-07.jpg", alt: "Illustrated 52-card deck face cards", label: "Illustration", ratio: 1920 / 4170 },
+  { src: "/images/illustration-08.jpg", alt: "Two Mondrian-style robots boxing", label: "Illustration", ratio: 871 / 658 },
+  { src: "/images/illustration-09.jpg", alt: "Bride and groom illustration with candle flames", label: "Illustration", ratio: 1373 / 1535 },
+  { src: "/images/illustration-10.jpg", alt: "Two kids with backpacks waving, illustrated", label: "Illustration", ratio: 1920 / 1920 },
+  { src: "/images/illustration-11.png", alt: "Two illustrated roosters", label: "Illustration", ratio: 2500 / 1436 },
+  { src: "/images/illustration-12.jpg", alt: "Illustrated scarlet macaw", label: "Illustration", ratio: 2500 / 3881 },
+  { src: "/images/illustration-13.jpg", alt: "Portrait illustration titled My Friend Stanley Kubrick", label: "Illustration", ratio: 2500 / 3500 },
+  { src: "/images/illustration-14.jpg", alt: "#SpeakEasy app illustration of a hand holding a phone", label: "Illustration", ratio: 1920 / 2449 },
+  { src: "/images/illustration-15.jpg", alt: "Electric Zoo festival badge mockup with a painted-eye illustration", label: "Illustration", ratio: 2500 / 2525 },
+  { src: "/images/design-typography.jpg", alt: "Geometric custom typeface, A to Z", label: "Typography", ratio: 1500 / 2439 },
+  { src: "/images/design-logos.jpg", alt: "Logo design sheet", label: "Logos", ratio: 2000 / 1383 },
+  { src: "/images/design-animation.gif", alt: "Hand-drawn ink animation, Eternal Youth", label: "Animation", ratio: 440 / 550 },
 ];
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);

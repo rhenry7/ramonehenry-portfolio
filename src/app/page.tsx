@@ -1,7 +1,7 @@
 import { profile, projects, experience, skills, designWork } from "@/content/site";
 import { ProjectCard } from "@/components/project-card";
 import { SectionLabel } from "@/components/section-label";
-import { Media } from "@/components/media";
+import { DesignGallery } from "@/components/design-gallery";
 
 const wrap = "mx-auto max-w-6xl px-5 sm:px-8";
 
@@ -88,13 +88,9 @@ export default function Home() {
               from Figma to shipped component on my own.
             </p>
           </div>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:col-span-2">
-            {designWork.map((img) => (
-              <li key={img.label}>
-                <Media img={img} sizes="(min-width: 768px) 22vw, 50vw" />
-              </li>
-            ))}
-          </ul>
+          <div className="md:col-span-2">
+            <DesignGallery images={designWork} />
+          </div>
         </div>
       </section>
 
