@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ramonehenry.work
 
-## Getting Started
+Portfolio site for Ramone Henry, built with Next.js 16 (App Router), React 19, TypeScript, and Tailwind CSS 4.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build (all pages prerender statically)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Editing content
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All text, links, and images live in **`src/content/site.ts`**. You shouldn't need to touch components to update the site.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Profile and intro:** `profile`
+- **Projects and case studies:** `projects`. The first project is the featured one on the homepage. Each project gets a page at `/work/<slug>`.
+- **Experience, skills, design grid:** `experience`, `skills`, `designWork`
 
-## Learn More
+### Swapping placeholder images
 
-To learn more about Next.js, take a look at the following resources:
+Every image without a `src` renders as a labeled, hatched placeholder in the right shape. To replace one:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Put the file in `public/images/` (e.g. `public/images/jukebox-cover.jpg`).
+2. Add `src` to the matching entry in `site.ts`:
+   ```ts
+   cover: { src: "/images/jukebox-cover.jpg", alt: "AI Music Recs app screens", label: "...", ratio: 16 / 10 },
+   ```
+3. Keep `ratio` the same as your image's shape (width ÷ height) to avoid cropping. `next/image` handles resizing and modern formats.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Placeholder label | Where it appears | Suggested size |
+| --- | --- | --- |
+| POS rewrite — cover | Featured card + case study | 1600×1000 (no confidential screens) |
+| AI Music Recs — app screens | Card + case study | 1600×1000 |
+| Review + recommendation screens | Music case study | 1600×900 |
+| AI D&D — gameplay terminal | Card + case study | 1600×1000 |
+| Sample play session | D&D case study | 1600×900 |
+| FatFowl — gameplay still | Card + case study | 1600×1000 |
+| Animation frames / sprite sheet | FatFowl case study | 1600×900 |
+| Typography, Illustration, Logos, Animation, Painting, Mobile UX/UI | Design background grid | 800×1000 |
 
-## Deploy on Vercel
+### Résumé
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Replace `public/Ramone_Henry_Resume.pdf` with an updated PDF using the same filename.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy to Vercel
+
+1. Push this folder to a new GitHub repo.
+2. In Vercel, choose **Add New → Project**, import the repo, and keep the default settings.
+3. Under **Settings → Domains**, add `ramonehenry.work` and `www.ramonehenry.work`, then update the DNS records at your registrar as Vercel instructs. Remove the old Squarespace DNS records at the same time.
+
+## Notes
+
+- Fonts (Inter, Instrument Serif, JetBrains Mono) are self-hosted in `src/fonts`, so builds don't depend on Google Fonts.
+- Light and dark mode follow the visitor's system setting. Colors are tokens in `src/app/globals.css`.
+- Includes a sitemap, robots.txt, a generated social share image, a skip link, and focus styles.
