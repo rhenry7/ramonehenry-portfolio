@@ -24,7 +24,7 @@ export type Section = {
   body?: string[];
   bullets?: string[];
   /** Name of a built-in diagram to render in this section. */
-  diagram?: "flutter-migration" | "music-pipeline" | "rpg-chain";
+  diagram?: "music-pipeline" | "rpg-chain";
   image?: Img;
 };
 
@@ -38,9 +38,11 @@ export type Project = {
   role: string;
   stack: string[];
   links: Link[];
-  cover: Img;
-  highlight?: string; // a single headline result
+  /** Optional. A project with no images shows its text across the whole window. */
+  cover?: Img;
   sections: Section[];
+  /** Images for the viewer, in order. When set, used instead of the cover + section images. */
+  gallery?: Img[];
 };
 
 export const profile = {
@@ -52,8 +54,8 @@ export const profile = {
   resume: "/Ramone_Henry_Resume.pdf",
   headline: "Frontend engineer building React, Flutter, and AI-powered products.",
   intro:
-    "Six years shipping production software, backed by six years in UI/UX design. I build design systems, real-time interfaces, and fast cross-platform apps — and I use AI coding agents every day, with the judgment to know when they're wrong.",
-  availability: "Open to frontend and product engineering roles.",
+    "Six years shipping production software, backed by six years in UI/UX design. I enjoy building design systems, real-time interfaces, and fast cross-platform applications!",
+  availability: "Open to new roles.",
   links: {
     github: "https://github.com/rhenry7",
     linkedin: "https://www.linkedin.com/in/ramone-henry-28360a133/",
@@ -62,55 +64,8 @@ export const profile = {
 
 export const projects: Project[] = [
   {
-    slug: "flutter-pos-rewrite",
-    title: "Rewriting a POS app from Electron to Flutter",
-    kicker: "Little Caesars · Cross-platform",
-    summary:
-      "Leading a solo Flutter rewrite of a production Electron point-of-sale app, with up to 20x gains in startup time, memory usage, and app size.",
-    year: "In progress",
-    role: "Lead engineer (solo), partnering with architects and VPs",
-    stack: ["Flutter", "Dart", "Provider", "Electron", "React", "Claude Code", "Cursor"],
-    links: [],
-    highlight: "Up to 20x improvement in startup time, memory usage, and app size",
-    cover: { alt: "Abstract illustration of the POS rewrite", label: "POS rewrite — cover (no confidential screens)", ratio: 16 / 10 },
-    sections: [
-      {
-        heading: "Context",
-        body: [
-          "Little Caesars runs a point-of-sale desktop app on hundreds of in-store terminals. I built and maintained it in Electron, React, Redux, and TypeScript, including a Kafka integration that syncs inventory, orders, and sales in real time.",
-          "Electron ships a full Chromium runtime with every install. On store hardware, that cost shows up as slow startups, heavy memory use, and large installs.",
-        ],
-      },
-      {
-        heading: "What I'm doing",
-        body: [
-          "I'm leading the rewrite in Flutter as a solo engineer, working with software architects and VPs on the roadmap, technical strategy, and rollout plan.",
-        ],
-        bullets: [
-          "Re-architected the app in Flutter/Dart, using Provider for state management.",
-          "Used AI coding agents (Claude Code, Cursor) to port libraries and translate React components into Flutter widgets.",
-          "Reviewed and corrected every generated change, checking it against production behavior to keep feature parity.",
-        ],
-      },
-      {
-        heading: "How AI fits into the workflow",
-        body: [
-          "Agents draft the port and I own the result. Each component goes through the same loop before it counts as done.",
-        ],
-        diagram: "flutter-migration",
-      },
-      {
-        heading: "Results so far",
-        body: [
-          "The rewrite is still in active development. Compared with the Electron version, it shows up to 20x improvements in startup time, memory usage, and app size.",
-          "Screens from this project are confidential, so this case study is text and diagrams only.",
-        ],
-      },
-    ],
-  },
-  {
     slug: "ai-music-recs",
-    title: "AI Music Recs",
+    title: "FullStack Flutter Music Tracker",
     kicker: "Side project · Juxeboxd · Flutter + GenAI",
     summary:
       "A social music-review app in Flutter whose “For You” feed learns each listener’s taste from what they write. It turns review text into OpenAI embeddings, scores candidates locally, reranks them with an LLM, and recalibrates itself from what users actually engage with.",
@@ -129,9 +84,21 @@ export const projects: Project[] = [
       "GitHub Actions",
       "Claude Code",
     ],
-    links: [{ label: "GitHub", href: "https://github.com/rhenry7/jukebox" }],
-    highlight: "A 3-stage recommender: deterministic scoring, LLM reranking, and weights that recalibrate from real outcomes",
-    cover: { alt: "AI Music Recs app screens", label: "AI Music Recs — app screens", ratio: 16 / 10 },
+    links: [
+      { label: "Live app", href: "https://juxeboxd.web.app/" },
+      { label: "GitHub", href: "https://github.com/rhenry7/jukebox" },
+    ],
+    cover: { alt: "Music tracker app screens", label: "Music tracker — app screens", ratio: 16 / 10 },
+    gallery: [
+      { src: "/images/music-01.jpg", alt: "Popular feed: review cards with album art, star ratings, review text, and genre tags", label: "Popular feed", ratio: 0.5800 },
+      { src: "/images/music-02.jpg", alt: "Popular feed with tag filters and a longer review", label: "Popular feed: tags", ratio: 0.5850 },
+      { src: "/images/music-03.jpg", alt: "Profile: top tracks, edit profile, and the user's reviews", label: "Profile", ratio: 0.5986 },
+      { src: "/images/music-04.jpg", alt: "For You feed, with a reason on each card such as Sounds like Oliver Tree, which you rated highly", label: "For You recommendations", ratio: 0.5879 },
+      { src: "/images/music-05.jpg", alt: "Best New Music: album reviews from The Guardian, The Quietus, NME, Pitchfork, Stereogum, and Billboard", label: "Best New Music", ratio: 0.5879 },
+      { src: "/images/music-06.jpg", alt: "Search for One Love: matching reviews, reviews that match the vibe, and songs to review", label: "Search", ratio: 0.5871 },
+      { src: "/images/music-07.jpg", alt: "Writing a review: star rating, tags, and review text", label: "Write a review", ratio: 0.5921 },
+      { src: "/images/music-08.jpg", alt: "Add page: highly rated songs to review and suggested reviewers to follow", label: "Add page", ratio: 0.5829 },
+    ],
     sections: [
       {
         heading: "Overview",
@@ -139,7 +106,6 @@ export const projects: Project[] = [
           "Juxeboxd is a social app for reviewing albums and songs. Listeners write reviews, follow friends, comment, build playlists (“crates”), and see their own listening analytics, including a genre breakdown and a review heatmap.",
           "The core is the “For You” feed. Instead of “people also liked” lists, it recommends based on what each person actually writes about music.",
         ],
-        image: { alt: "Review feed and For You recommendation screens", label: "Review feed + For You screens", ratio: 16 / 9 },
       },
       {
         heading: "How the recommender works",
@@ -194,15 +160,12 @@ export const projects: Project[] = [
     role: "Solo",
     stack: ["C#", ".NET 7", "OpenAI API", "GPT-3.5 Turbo", "Prompt chaining"],
     links: [{ label: "GitHub", href: "https://github.com/rhenry7/text-rpg-adventure" }],
-    highlight: "Game rules stay in code; the model only narrates",
-    cover: { alt: "AI Dungeons & Dragons gameplay in a terminal", label: "AI D&D — gameplay terminal", ratio: 16 / 10 },
     sections: [
       {
         heading: "Overview",
         body: [
           "One of my first LLM projects, built in 2023. You create a character with Health, Strength, Speed, Magic, and Luck stats, then play through a four-chapter adventure: an intro, encounters, an optional side quest, and a final battle. No two runs are the same.",
         ],
-        image: { alt: "Sample play session", label: "Sample play session", ratio: 16 / 9 },
       },
       {
         heading: "How it works",
@@ -223,7 +186,7 @@ export const projects: Project[] = [
   },
   {
     slug: "fatfowl",
-    title: "FatFowl",
+    title: "2D Game Development",
     kicker: "Side project · Godot game",
     summary:
       "A hand-drawn, Greek-myth side-scroller built in Godot 4.5. You flap, dash, and shoot fire past Zeus’s fists, lightning storms, cyclopes, and harpies.",
@@ -231,37 +194,34 @@ export const projects: Project[] = [
     role: "Solo — art, animation, and code",
     stack: ["Godot 4.5", "GDScript", "Hand-drawn animation", "2D physics", "Parallax"],
     links: [{ label: "GitHub", href: "https://github.com/rhenry7/fatfowl" }],
-    highlight: "About 480 hand-drawn frames and 60 GDScript files, all made solo",
     cover: {
       src: "/images/fatfowl-cover.jpg",
       alt: "FatFowl gameplay",
       label: "FatFowl — gameplay still",
       ratio: 16 / 10,
     },
+    gallery: [
+      { src: "/images/fatfowl-01.jpg", alt: "Gameplay: the bird flies past Zeus's hand and two storm clouds", label: "Gameplay: Zeus's hand", ratio: 1.5598 },
+      { src: "/images/fatfowl-02.jpg", alt: "Gameplay: dodging a laser beam and a lightning column", label: "Gameplay: laser and lightning", ratio: 1.5385 },
+      { src: "/images/fatfowl-03.jpg", alt: "Gameplay: Zeus's fist, a lightning column, a storm cloud, and a pegasus", label: "Gameplay: Zeus's fist", ratio: 1.4988 },
+      { src: "/images/fatfowl-04.jpg", alt: "Game over screen on a scroll: Click To Play Again", label: "Game over screen", ratio: 1.5358 },
+      { src: "/images/fatfowl-05.png", alt: "Hand-drawn bird character mid-flap", label: "Character art: the bird", ratio: 1.0000 },
+      { src: "/images/fatfowl-06.png", alt: "Hand-drawn art of Zeus's hand grabbing the bird", label: "Character art: the grab", ratio: 0.7037 },
+      { src: "/images/fatfowl-07.png", alt: "Line sketch of Zeus's face over construction guides", label: "Sketch: Zeus", ratio: 1.4388 },
+      { src: "/images/fatfowl-08.png", alt: "Finished colored art of Zeus's face", label: "Character art: Zeus", ratio: 1.4388 },
+    ],
     sections: [
       {
         heading: "Overview",
         body: [
           "You play a bird flying through an angry Zeus’s sky. Survive as long as you can by flapping against gravity, dashing, and shooting fire, while dodging his fists and finger gun, lightning bolts, cyclops eye beams, harpies, and a fireball-spitting snake boss.",
         ],
-        image: {
-          src: "/images/fatfowl-zeus-boss-fight.jpg",
-          alt: "Gameplay with Zeus and lightning",
-          label: "Gameplay — Zeus boss fight",
-          ratio: 16 / 9,
-        },
       },
       {
         heading: "Hand-drawn art",
         body: [
           "I drew every sprite and animation frame myself, about 480 of them, from the bird’s flight cycle to Zeus’s face and punch animations, coins, power-up gems, and the game-over scroll. Layered parallax backgrounds and clouds give the sky depth.",
         ],
-        image: {
-          src: "/images/fatfowl-handdrawn-character.jpg",
-          alt: "Hand-drawn animation frames",
-          label: "Animation frames / sprite sheet",
-          ratio: 16 / 9,
-        },
       },
       {
         heading: "Systems",
@@ -278,6 +238,94 @@ export const projects: Project[] = [
         heading: "Tuning",
         body: [
           "Most of the work after the core loop was balancing. I iterated on gravity, flight speed, enemy speed, spawn counts, and enemy variety, including an overhaul that made flight easier and added downward movement. I tested each change by playing.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "shleepy",
+    title: "FullStack React Native Sleep App",
+    kicker: "Side project · Full-stack React Native Sleep App",
+    summary:
+      "A full-stack sleep app in React Native and Firebase: a dream journal with sleep ratings, a mixer for layering ambient sounds, a sound library, and a guided breathing exercise.",
+    year: "Sep 2022 – Mar 2023",
+    role: "Solo — design and engineering",
+    stack: [
+      "React Native",
+      "Expo",
+      "TypeScript",
+      "Redux Toolkit",
+      "React Navigation",
+      "Firebase Auth",
+      "Firestore",
+      "Expo AV",
+      "React Native Track Player",
+    ],
+    links: [{ label: "GitHub", href: "https://github.com/rhenry7/shleepy_mobile_react-native" }],
+    cover: {
+      src: "/images/shleepy-splash.jpg",
+      alt: "Shleepy splash screen: a sheep floating in a starry night sky",
+      label: "Splash screen",
+      ratio: 612 / 1200,
+    },
+    gallery: [
+      { src: "/images/shleepy-01.jpg", alt: "Logo exploration: curvy and rounded sheep marks", label: "Logo exploration", ratio: 1.9459 },
+      { src: "/images/shleepy-02.jpg", alt: "Sound library mockups: playlists, favorites, and recommended", label: "Mockups: sound library", ratio: 1.7857 },
+      { src: "/images/shleepy-03.jpg", alt: "Mockups of an ambient category, a playlist, and the now-playing screen", label: "Mockups: playlists and player", ratio: 2.9412 },
+      { src: "/images/shleepy-04.jpg", alt: "Meditation mockups: courses, favorites, stories, and the player", label: "Mockups: meditations", ratio: 2.5070 },
+      { src: "/images/shleepy-05.jpg", alt: "Dream journal mockups: entry list, writing an entry, and voice input", label: "Mockups: dream journal", ratio: 2.3286 },
+      { src: "/images/shleepy-06.jpg", alt: "Profile mockups: sleep summary, sleep history with star ratings, and personal details", label: "Mockups: profile and sleep history", ratio: 1.4085 },
+      { src: "/images/shleepy-07.jpg", alt: "Alarm mockups: setting a time, the alarm list, wake-up, and rating your sleep", label: "Mockups: alarm", ratio: 2.0642 },
+      { src: "/images/shleepy-08.jpg", alt: "Logotype on light and dark, and the sheep icon", label: "Style guide: logotype", ratio: 1.6651 },
+      { src: "/images/shleepy-09.jpg", alt: "Typography: ITC Avant Garde Gothic Pro", label: "Style guide: typography", ratio: 1.7110 },
+      { src: "/images/shleepy-10.jpg", alt: "Color palette with hex values", label: "Style guide: colors", ratio: 2.0408 },
+      { src: "/images/shleepy-11.jpg", alt: "Sound bar component in three states", label: "Style guide: sound bar", ratio: 1.9459 },
+      { src: "/images/shleepy-12.jpg", alt: "Color guide: background, neutral, positive, text, accent, and special", label: "Style guide: color roles", ratio: 2.0408 },
+      { src: "/images/shleepy-13.jpg", alt: "Toggle switch options", label: "Style guide: toggles", ratio: 2.6393 },
+      { src: "/images/shleepy-14.jpg", alt: "Bottom tab bar: home, journal, mixer, profile", label: "Style guide: tab bar", ratio: 2.5245 },
+      { src: "/images/shleepy-15.jpg", alt: "Six illustrated user avatars", label: "Avatars", ratio: 1.1666 },
+      { src: "/images/shleepy-16.jpg", alt: "User persona: Maria, 28, a journalist who wants to fall asleep faster", label: "Persona: Maria", ratio: 1.5625 },
+      { src: "/images/shleepy-17.jpg", alt: "User persona: Peter, 20, a student who wants to clear his head before bed", label: "Persona: Peter", ratio: 1.5625 },
+      { src: "/images/shleepy-18.jpg", alt: "Hand-drawn wireframe sketches of the main screens", label: "Sketches", ratio: 2.4759 },
+      { src: "/images/shleepy-19.jpg", alt: "Website mockups: navigation states and the sign-in screen", label: "Web: navigation and sign-in", ratio: 1.1436 },
+      { src: "/images/shleepy-20.jpg", alt: "User flow from trouble sleeping to falling asleep", label: "User flow", ratio: 4.1860 },
+      { src: "/images/shleepy-21.jpg", alt: "Full app flow chart, from download through sign-up, sounds and meditations, alarm, and sleep review", label: "App flow chart", ratio: 0.4361 },
+      { src: "/images/shleepy-22.jpg", alt: "Wireframe flow of the sounds and meditation screens", label: "Wireframes: sounds and meditations", ratio: 1.0239 },
+      { src: "/images/shleepy-23.jpg", alt: "Wireframe flow of the dream journal with voice input", label: "Wireframes: dream journal", ratio: 2.7027 },
+      { src: "/images/shleepy-24.jpg", alt: "Landing page design: Work hard. Shleep easy.", label: "Web: landing page", ratio: 0.3372 },
+      { src: "/images/shleepy-25.gif", alt: "Animated loading screen: Zzzzzz, one moment please", label: "Loading animation", ratio: 1.9449 },
+      { src: "/images/shleepy-26.jpg", alt: "Button styles: add, edit, and login", label: "Style guide: buttons", ratio: 2.6393 },
+      { src: "/images/shleepy-27.jpg", alt: "Mixer mockup: Create Your Mix, with a volume slider per sound", label: "Mockup: mixer", ratio: 0.5361 },
+    ],
+    sections: [
+      {
+        heading: "Overview",
+        body: [
+          "Shleepy helps people wind down and fall asleep. After signing in, you can log how you slept, build your own mix of ambient sounds, pick a track from the sound library, or follow a breathing exercise.",
+        ],
+      },
+      {
+        heading: "Design first",
+        body: [
+          "Before writing code I designed the app end to end: user personas, sketches, user flows and wireframes, logo explorations, a style guide (ITC Avant Garde Gothic Pro, a night-sky palette of deep navy, purple, and teal, with yellow for highlights), reusable components like the sound bar, toggles, and tab bar, a set of illustrated avatars, high-fidelity mockups of every main screen, a loading animation, and a marketing website.",
+          "The mockups go further than the app I built: they also plan a sleep summary and history, an alarm with a wake-up prompt to rate your sleep, and guided meditation courses.",
+        ],
+      },
+      {
+        heading: "Features",
+        bullets: [
+          "Accounts: sign up and sign in with Firebase Authentication. Journal entries are tied to the signed-in user.",
+          "Dream journal: write about last night's sleep and rate it with stars. Entries are saved to Firestore, listed newest first, and can be deleted.",
+          "Mixer: five ambient tracks you can play together, each with its own volume slider, to build your own soundscape.",
+          "Sound library: browse and play curated sleep sounds, with the current track and playback state kept in Redux Toolkit.",
+          "Breathing exercise: an animated circle grows and shrinks on a set rhythm, so you can match your breathing to it.",
+        ],
+      },
+      {
+        heading: "How it's built",
+        body: [
+          "The app is built with Expo, React Native, and TypeScript. React Navigation drives the bottom tabs, with a stack for each area: auth, journal, playlists, and meditation.",
+          "Audio uses two libraries. Expo AV plays the mixer's layered tracks, and React Native Track Player handles playback from the library. The sound files live in Firebase rather than in the app bundle, which keeps the install small; the track list is fetched from Firebase when the app starts.",
         ],
       },
     ],
@@ -327,24 +375,105 @@ export const skills: { group: string; items: string[] }[] = [
  * aspect ratio (not cropped to a shared ratio) so each piece displays in full.
  */
 export const designWork: Img[] = [
-  { src: "/images/illustration-01.jpg", alt: "Mondrian-style robot illustration, front view", label: "Illustration", ratio: 1000 / 1554 },
-  { src: "/images/illustration-02.jpg", alt: "Four Mondrian-style robot variations", label: "Illustration", ratio: 1400 / 1127 },
-  { src: "/images/illustration-03.jpg", alt: "Three flat-illustration character portraits", label: "Illustration", ratio: 2500 / 1325 },
-  { src: "/images/illustration-04.jpg", alt: "Two flat-illustration character portraits", label: "Illustration", ratio: 2500 / 2496 },
-  { src: "/images/illustration-05.gif", alt: "Animated African-pattern illustration", label: "Illustration", ratio: 400 / 720 },
-  { src: "/images/illustration-06.jpg", alt: "Queen of Clubs and Queen of Spades playing-card illustrations", label: "Illustration", ratio: 1891 / 1492 },
-  { src: "/images/illustration-07.jpg", alt: "Illustrated 52-card deck face cards", label: "Illustration", ratio: 1920 / 4170 },
-  { src: "/images/illustration-08.jpg", alt: "Two Mondrian-style robots boxing", label: "Illustration", ratio: 871 / 658 },
-  { src: "/images/illustration-09.jpg", alt: "Bride and groom illustration with candle flames", label: "Illustration", ratio: 1373 / 1535 },
-  { src: "/images/illustration-10.jpg", alt: "Two kids with backpacks waving, illustrated", label: "Illustration", ratio: 1920 / 1920 },
-  { src: "/images/illustration-11.png", alt: "Two illustrated roosters", label: "Illustration", ratio: 2500 / 1436 },
-  { src: "/images/illustration-12.jpg", alt: "Illustrated scarlet macaw", label: "Illustration", ratio: 2500 / 3881 },
-  { src: "/images/illustration-13.jpg", alt: "Portrait illustration titled My Friend Stanley Kubrick", label: "Illustration", ratio: 2500 / 3500 },
-  { src: "/images/illustration-14.jpg", alt: "#SpeakEasy app illustration of a hand holding a phone", label: "Illustration", ratio: 1920 / 2449 },
-  { src: "/images/illustration-15.jpg", alt: "Electric Zoo festival badge mockup with a painted-eye illustration", label: "Illustration", ratio: 2500 / 2525 },
-  { src: "/images/design-typography.jpg", alt: "Geometric custom typeface, A to Z", label: "Typography", ratio: 1500 / 2439 },
-  { src: "/images/design-logos.jpg", alt: "Logo design sheet", label: "Logos", ratio: 2000 / 1383 },
-  { src: "/images/design-animation.gif", alt: "Hand-drawn ink animation, Eternal Youth", label: "Animation", ratio: 440 / 550 },
+  { src: "/images/design-01.jpg", alt: "Tangent, a geometric typeface: the full alphabet in red, yellow, and blue blocks", label: "Typography: Tangent", ratio: 0.6150 },
+  { src: "/images/design-02.gif", alt: "Tangent typeface animation, cycling through the letters", label: "Typography: Tangent, animated", ratio: 1.0000 },
+  { src: "/images/design-03.jpg", alt: "Petals typeface printed on a yellow poster", label: "Typography: Petals", ratio: 1.2676 },
+  { src: "/images/design-04.jpg", alt: "Petals alphabet in two greens on yellow", label: "Typography: Petals alphabet", ratio: 0.5122 },
+  { src: "/images/design-05.jpg", alt: "Petals alphabet as white outlines on black", label: "Typography: Petals outline", ratio: 0.5122 },
+  { src: "/images/design-06.jpg", alt: "The letter v from Petals in filled, outline, and solid styles", label: "Typography: Petals, v", ratio: 1.6965 },
+  { src: "/images/design-07.jpg", alt: "The letter r from Petals in filled, outline, and solid styles", label: "Typography: Petals, r", ratio: 1.6231 },
+  { src: "/images/design-08.jpg", alt: "Two Mondrian-style robots boxing in a ring", label: "Illustration: Mondrian bots", ratio: 1.3235 },
+  { src: "/images/design-09.jpg", alt: "A Mondrian-style mecha robot in red, yellow, and blue", label: "Illustration: Mondrian bots", ratio: 0.6433 },
+  { src: "/images/design-10.jpg", alt: "Four Mondrian-style robots drawn in blue outlines", label: "Illustration: Mondrian bots", ratio: 1.2422 },
+  { src: "/images/design-11.jpg", alt: "Queen of Clubs and Queen of Spades playing cards with illustrated characters", label: "Illustration: playing cards", ratio: 1.2676 },
 ];
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+
+/** Every image for a project, in order: its gallery, or else the cover then each section's image. */
+export const projectImages = (p: Project): Img[] => {
+  if (p.gallery?.length) return p.gallery;
+  const seen = new Set<string>();
+  return [...(p.cover ? [p.cover] : []), ...p.sections.flatMap((s) => (s.image ? [s.image] : []))].filter((img) => {
+    const key = img.src ?? img.label;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+/** Smaller games and experiments, kept in the desktop's Recycle Bin. */
+export type BinItem = {
+  slug: string;
+  title: string;
+  kicker: string;
+  year: string;
+  summary: string[];
+  stack: string[];
+  /** The main button, e.g. "Play game". */
+  play: Link;
+  code?: Link;
+  image: Img;
+};
+
+export const recycleBin: BinItem[] = [
+  {
+    slug: "musical-frogger",
+    title: "Musical Frogger",
+    kicker: "Browser game · TypeScript + p5.js",
+    year: "2025",
+    summary: [
+      "A browser game that teaches piano scales, inspired by the classic arcade game Frogger. Press Play to hear a scale, then hop across the note pads to find it. Every move plays a note, so no two runs sound the same.",
+      "I built the core game myself: state management, collision detection, and keyboard and mouse input.",
+    ],
+    stack: ["TypeScript", "p5.js", "Vite", "Tailwind CSS"],
+    play: { label: "Play game", href: "https://musical-frogger.vercel.app/" },
+    code: { label: "View code", href: "https://github.com/rhenry7/musical-frogger" },
+    image: {
+      src: "/images/bin-frogger.jpg",
+      alt: "Musical Frogger: instructions on the left, a grid of piano-note pads on the right",
+      label: "Musical Frogger",
+      ratio: 1280 / 800,
+    },
+  },
+  {
+    slug: "blackjack",
+    title: "Blackjack",
+    kicker: "Browser game · JavaScript",
+    year: "2026",
+    summary: [
+      "A simple game for playing blackjack. I designed the card characters with pen and paper, then styled them in Adobe Illustrator.",
+      "Bet with chips from a $1,000 bank, then hit, stand, or double down, with keyboard shortcuts (H, S, D). Blackjack pays 3:2, and the dealer stands on all 17s from a six-deck shoe.",
+    ],
+    stack: ["JavaScript", "HTML", "CSS", "Adobe Illustrator"],
+    play: { label: "Play game", href: "https://rhenry7.github.io/blackjacks/" },
+    code: { label: "View code", href: "https://github.com/rhenry7/blackjacks" },
+    image: {
+      src: "/images/bin-blackjack.jpg",
+      alt: "Blackjack hand in progress on a green table, with the illustrated card back",
+      label: "Blackjack",
+      ratio: 1056 / 820,
+    },
+  },
+  {
+    slug: "drum-pad",
+    title: "Drum Pad",
+    kicker: "Web toy · JavaScript",
+    year: "2020",
+    summary: [
+      "A drum and synth pad, like the ones DJs use, for making music in the browser. Click a pad, or use the keyboard: a, s, d, f, g for the top row and z, x, c, v, b for the bottom.",
+      "Each pad glows a random neon color when it plays.",
+    ],
+    stack: ["JavaScript", "HTML", "CSS"],
+    play: { label: "Try it", href: "https://rhenry7.github.io/Drum-Pad/" },
+    code: { label: "View code", href: "https://github.com/rhenry7/Drum-Pad" },
+    image: {
+      src: "/images/bin-drumpad.jpg",
+      alt: "The Drum Pad: a grid of pads glowing in different colors",
+      label: "Drum Pad",
+      ratio: 1056 / 820,
+    },
+  },
+];
+
+export const getBinItem = (slug: string) => recycleBin.find((b) => b.slug === slug);

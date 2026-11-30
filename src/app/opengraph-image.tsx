@@ -16,18 +16,18 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#f6f4ef",
-          color: "#161513",
+          background: "#008080",
+          color: "#ffffff",
         }}
       >
-        <div style={{ fontSize: 26, letterSpacing: 4, textTransform: "uppercase", color: "#625e57" }}>
+        <div style={{ fontSize: 26, letterSpacing: 4, textTransform: "uppercase", color: "#d8f0f0" }}>
           {`${profile.title} · ${profile.location}`}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 96, lineHeight: 1, letterSpacing: -2 }}>{profile.name}</div>
-          <div style={{ fontSize: 40, marginTop: 24, color: "#625e57", maxWidth: 950 }}>{profile.headline}</div>
+          <div style={{ fontSize: 40, marginTop: 24, color: "#d8f0f0", maxWidth: 950 }}>{profile.headline}</div>
         </div>
-        <div style={{ width: 120, height: 8, background: "#b23a17" }} />
+        <div style={{ width: 120, height: 8, background: "#c0c0c0" }} />
       </div>
     ),
     size,
