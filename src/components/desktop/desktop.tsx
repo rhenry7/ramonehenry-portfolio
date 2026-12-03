@@ -78,7 +78,8 @@ function windowDef(id: string): WinDef | null {
         icon: "computer",
         width: 560,
         height: 460,
-        placement: { left: "240px", top: "40px" },
+        // Top-left corner of the desktop.
+        placement: { left: "16px", top: "16px" },
         render: () => <AboutWindow />,
       };
     case "design":
@@ -104,7 +105,7 @@ type DesktopItem = {
 
 const desktopItems: DesktopItem[] = [
   { id: "about", icon: "computer", label: "About Me" },
-  { id: "bin", icon: "recycle", label: "Recycle Bin" },
+  { id: "bin", icon: "recycle", label: "Miscellaneous" },
   // One folder per project, right on the desktop.
   ...projects.map((p): DesktopItem => ({
     id: PROJECT + p.slug,
@@ -124,16 +125,16 @@ const desktopItems: DesktopItem[] = [
  * plain column. "Arrange Icons" (right-click the desktop) returns here.
  */
 const DEFAULT_LAYOUT: Record<string, [number, number]> = {
-  about: [0.0103, 0.0202],
-  resume: [0.0081, 0.1311],
-  "project:ai-music-recs": [0.335, 0.255],
-  "project:shleepy": [0.4056, 0.3415],
-  "project:fatfowl": [0.7237, 0.5],
-  design: [0.1969, 0.7752],
-  "project:ai-dungeons-and-dragons": [0.014, 0.9726],
-  linkedin: [0.9993, 0.0202],
-  github: [0.9824, 0.879],
-  bin: [0.9838, 0.9856],
+  about: [0, 0.0208],
+  resume: [0, 0.1278],
+  "project:ai-music-recs": [0.4281, 0.3683],
+  "project:shleepy": [0.5048, 0.4773],
+  "project:fatfowl": [0.6004, 0.8729],
+  design: [0.0587, 0.8622],
+  "project:ai-dungeons-and-dragons": [0.0066, 0.9915],
+  linkedin: [1, 0.0123],
+  github: [0.973, 0.9103],
+  bin: [0.973, 1],
 };
 
 const cornerItems: DesktopItem[] = [

@@ -145,7 +145,7 @@ export function AboutWindow() {
 export function RecycleBinWindow({ open }: { open: (id: string) => void }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ul className="field scroll folder-view flex min-h-0 flex-1 flex-wrap content-start gap-2 p-3" aria-label="Recycle Bin">
+      <ul className="field scroll folder-view flex min-h-0 flex-1 flex-wrap content-start gap-2 p-3" aria-label="Miscellaneous">
         {recycleBin.map((b) => (
           <li key={b.slug}>
             <IconButton

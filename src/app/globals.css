@@ -16,6 +16,8 @@
   --title-off: #808080;
   --title-off-2: #b5b5b5;
   --select: #000080;
+  --cursor-arrow: url("/cursors/arrow.svg") 1 0, default;
+  --cursor-hand: url("/cursors/hand.svg") 5 0, pointer;
 }
 
 @theme inline {
@@ -31,6 +33,22 @@
 html,
 body {
   height: 100%;
+}
+
+/* Pixel cursors: the classic arrow everywhere, the pointing hand on anything clickable. */
+html {
+  cursor: var(--cursor-arrow);
+}
+a,
+button:not(:disabled),
+summary,
+label[for],
+select,
+[role="button"],
+[role="link"],
+[role="menuitem"],
+[role="tab"] {
+  cursor: var(--cursor-hand);
 }
 
 body {
@@ -95,7 +113,7 @@ body {
   background-color: var(--face);
   color: #000;
   font: inherit;
-  cursor: default;
+  cursor: var(--cursor-hand);
   text-decoration: none;
   box-shadow:
     inset -1px -1px var(--dark),
@@ -122,6 +140,7 @@ body {
   transform: translate(1px, 1px);
 }
 .btn:disabled {
+  cursor: var(--cursor-arrow);
   color: var(--shadow);
   text-shadow: 1px 1px var(--highlight);
 }
@@ -184,7 +203,7 @@ body {
   width: 84px;
   padding: 4px 2px;
   text-decoration: none;
-  cursor: default;
+  cursor: var(--cursor-hand);
 }
 .icon:focus-visible {
   outline: none;
@@ -220,7 +239,7 @@ body {
   color: #000;
   text-align: left;
   text-decoration: none;
-  cursor: default;
+  cursor: var(--cursor-hand);
 }
 .menu-item:hover,
 .menu-item:focus-visible {
