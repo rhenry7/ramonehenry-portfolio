@@ -129,6 +129,7 @@ const DEFAULT_LAYOUT: Record<string, [number, number]> = {
   resume: [0, 0.1278],
   "project:ai-music-recs": [0.4281, 0.3683],
   "project:shleepy": [0.5048, 0.4773],
+  "project:bmo-assistant": [0.7, 0.2],
   "project:fatfowl": [0.6004, 0.8729],
   design: [0.0587, 0.8622],
   "project:ai-dungeons-and-dragons": [0.0066, 0.9915],

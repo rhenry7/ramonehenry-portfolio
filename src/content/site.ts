@@ -15,6 +15,8 @@ export type Img = {
   label: string;
   /** width / height, used for both the placeholder and the real image box. */
   ratio?: number;
+  /** Path to an .mp4 under /public. When set, the viewer plays it and `src` is its poster frame. */
+  video?: string;
 };
 
 export type Link = { label: string; href: string };
@@ -24,7 +26,7 @@ export type Section = {
   body?: string[];
   bullets?: string[];
   /** Name of a built-in diagram to render in this section. */
-  diagram?: "music-pipeline" | "rpg-chain";
+  diagram?: "music-pipeline" | "rpg-chain" | "bmo-voice";
   image?: Img;
 };
 
@@ -63,6 +65,113 @@ export const profile = {
 };
 
 export const projects: Project[] = [
+  {
+    slug: "bmo-assistant",
+    title: "BMO The Robot - 3D print + Raspberry Pi AI assistant",
+    kicker: "Side project · Raspberry Pi + on-device speech",
+    summary:
+      "A 3D-printed BMO that works as a kitchen transit board and a voice assistant. It shows live NYC subway and bus times, weather, and scores, and answers “Hey BMO” questions out loud in about two seconds, with speech recognition and the voice running on the Pi.",
+    year: "Nov 2026 – Present",
+    role: "Solo — hardware, 3D printing, and software",
+    stack: [
+      "Raspberry Pi 4",
+      "Python",
+      "whisper.cpp",
+      "Piper TTS",
+      "JavaScript canvas",
+      "Chromium kiosk",
+      "systemd",
+      "WM8960 audio HAT",
+      "Bambu Lab P2S",
+      "Claude Code",
+    ],
+    links: [{ label: "GitHub", href: "https://github.com/rhenry7/bmo-assistant" }],
+    gallery: [
+      { src: "/images/bmo-demo-poster.jpg", video: "/images/bmo-demo.mp4", alt: "Demo video: BMO answering a spoken question, its face animating while it talks", label: "Demo video", ratio: 0.5625 },
+      { src: "/images/bmo-01.jpg", alt: "The finished BMO on a windowsill, showing live G train and B38 bus arrivals and the weather on its screen", label: "Transit board", ratio: 0.75 },
+      { src: "/images/bmo-02.jpg", alt: "The printed teal BMO shell with arms and legs, before the screen went in", label: "Printed shell", ratio: 0.75 },
+      { src: "/images/bmo-03.jpg", alt: "Early prototype: the touchscreen showing BMO's smile, taped to a battery pack", label: "Face prototype", ratio: 0.75 },
+      { src: "/images/bmo-04.jpg", alt: "Raspberry Pi 4 with a fan heatsink mounted on the back of the 4.3-inch touchscreen", label: "Pi on the screen", ratio: 0.75 },
+      { src: "/images/bmo-05.jpg", alt: "The Pi and screen stack held in one hand", label: "Pi and screen stack", ratio: 0.75 },
+      { src: "/images/bmo-06.jpg", alt: "Side view of the Pi stacked on the Waveshare 4.3-inch DSI touchscreen", label: "Side view of the stack", ratio: 1.3333 },
+      { src: "/images/bmo-07.jpg", alt: "Two speakers wired to the WM8960 audio board, with jumper wires ready for the Pi", label: "Audio wiring", ratio: 1.3333 },
+      { src: "/images/bmo-08.jpg", alt: "The front plate with BMO's face on screen, next to the audio board and speakers", label: "Face and wiring", ratio: 0.75 },
+      { src: "/images/bmo-09.jpg", alt: "Looking into the open case with the screen seated in its frame", label: "Test fit in the case", ratio: 0.75 },
+      { src: "/images/bmo-10.jpg", alt: "3D render of the case, open behind the screen, with a shallow frame near the front", label: "Render: case", ratio: 0.9212 },
+      { src: "/images/bmo-11.jpg", alt: "3D render of the front plate from behind, with hooks that hold the screen", label: "Render: front plate", ratio: 0.9351 },
+    ],
+    sections: [
+      {
+        heading: "Overview",
+        body: [
+          "BMO started as an LED-style departure board for my kitchen and grew a voice. It runs on a Raspberry Pi 4 behind a 4.3-inch touchscreen inside a 3D-printed BMO body. You swipe between BMO’s face, transit, sports, today, and settings. Ten seconds after the last touch it goes back to the face.",
+          "Say “Hey BMO, when’s the next train?” and it answers out loud. The face shows what it’s doing (listening, thinking, speaking) without captions.",
+        ],
+      },
+      {
+        heading: "How the voice works",
+        body: [
+          "One small Python server feeds the board and runs the voice loop. Speech recognition and the voice both run on the Pi. Only open-ended lookups need the internet.",
+        ],
+        diagram: "bmo-voice",
+      },
+      {
+        heading: "The model never supplies facts",
+        body: [
+          "My first voice build used a small on-device language model (Gemma 3 1B). It got weather and sports answers wrong, so I took it out. Now every question maps to one of 43 intents, and each answer is a template filled in from the same live data the board shows. Dates and times are worked out in code. Questions outside BMO’s world go to Wikipedia, or to Claude with web search if a key is set, within a strict time budget.",
+        ],
+      },
+      {
+        heading: "From 20 seconds to under 2",
+        body: [
+          "On 32-bit Raspberry Pi OS, speech recognition alone took 12–16 seconds per clip. These changes together brought the time to BMO’s first spoken word down to 1.8–5.1 seconds, measured on the Pi:",
+        ],
+        bullets: [
+          "Reflashing to 64-bit.",
+          "Greedy decoding and a short listening window.",
+          "Keeping the Piper voice process loaded.",
+          "Speaking the first part of an answer while the rest is still being made.",
+          "Preparing common answers ahead of time.",
+          "Lower CPU priority for Chromium and Piper, so speech recognition always gets the cores it needs. The face page also only redraws when something changes, which cut its CPU use by about 85%.",
+        ],
+      },
+      {
+        heading: "Hearing “Hey BMO” over a TV",
+        bullets: [
+          "The speech detector only learned the room’s noise during silence, which never comes with a TV on. It now learns the background all the time.",
+          "Whisper writes “BMO” many ways, like “Hey, PMO”. An editable map of greetings and sound-alikes becomes one forgiving pattern. Replayed against 230 overheard lines, it woke on all 7 real questions and nothing else.",
+        ],
+      },
+      {
+        heading: "The body",
+        body: [
+          "The case is a remix of Popandsicle’s BMO model (CC BY-NC-SA), printed on a Bambu Lab P2S. The hard part was holding the screen and Pi. The case and front plate each fit the screen alone, but not all three together. Internal walls pushed the plate out.",
+          "I moved the load to the front plate: hooks at the top, a lock tab, and a ledge under the heatsink. The case keeps only a shallow frame around the screen, which leaves room for the audio board, speaker, and cables. I checked the hooks with a simple stress simulation. Even with BMO lying on its back they hold with a safety factor over 20.",
+        ],
+      },
+      {
+        heading: "No soldering",
+        body: [
+          "Everything connects with plugs, jumper wires, and screws. The WM8960 audio board can’t stack on the Pi because the fan heatsink is in the way, so 11 jumper wires run pin to pin. Wi-Fi and SSH are set up on first boot, and one script deploys code over the network, so the case never has to come apart for an update.",
+        ],
+      },
+      {
+        heading: "How I worked",
+        bullets: [
+          "Logs first: the Pi writes its logs where I can read them on a Mac, and every fix started from them.",
+          "Simulation before hardware: a model of the listening pipeline, using timings measured on the Pi, let me compare changes before deploying them.",
+          "Parallel AI agents with cross-review: I split the optimization pass across Claude Code agents that reviewed each other’s work. The reviews caught real bugs, including a false wake on “IBM, oh well” and a deploy step that would have cut its own SSH connection.",
+          "96 tests cover speech detection, wake words, answers, and the speaking pipeline.",
+        ],
+      },
+      {
+        heading: "Credits",
+        body: [
+          "Case remixed from Popandsicle’s BMO model (CC BY-NC-SA). Face artwork from the MIT-licensed be-more-agent project. BMO is a character from Adventure Time. This is a personal, non-commercial project.",
+        ],
+      },
+    ],
+  },
   {
     slug: "ai-music-recs",
     title: "FullStack Flutter Music Tracker",

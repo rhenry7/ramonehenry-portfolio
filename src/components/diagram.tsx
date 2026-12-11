@@ -25,6 +25,17 @@ const diagrams: Record<NonNullable<Section["diagram"]>, { caption: string; steps
     ],
     loop: "Repeats for each of four chapters, with full story context",
   },
+  "bmo-voice": {
+    caption: "From \u201cHey BMO\u201d to a spoken answer, all on the Pi",
+    steps: [
+      { title: "Listen", detail: "WM8960 mics + a speech detector that keeps learning the room's noise" },
+      { title: "Transcribe", detail: "whisper.cpp tiny.en, on the device", tone: "ai" },
+      { title: "Wake word", detail: "\u201cHey BMO\u201d matched across two dozen misspellings" },
+      { title: "Match intent", detail: "Rules first, then nearest of 326 example phrasings" },
+      { title: "Fill answer", detail: "Template filled from live MTA, weather and ESPN data" },
+      { title: "Speak", detail: "Piper voice, kept loaded; common answers made ahead", tone: "ai" },
+    ],
+  },
 };
 
 export function Diagram({ name }: { name: NonNullable<Section["diagram"]> }) {

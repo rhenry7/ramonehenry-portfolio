@@ -7,7 +7,7 @@ import type { Img } from "@/content/site";
 /**
  * Image viewer for the right-hand column of a project window: one image at a
  * time, shown whole (not cropped), with ◀ ▶ buttons, arrow keys and swipe.
- * Images without a `src` show a labeled placeholder.
+ * Images without a `src` show a labeled placeholder; an item with `video` plays it.
  */
 export function Carousel({ images, title }: { images: Img[]; title: string }) {
   const [index, setIndex] = useState(0);
@@ -52,7 +52,18 @@ export function Carousel({ images, title }: { images: Img[]; title: string }) {
         }}
       >
         <div className="relative h-full w-full overflow-hidden">
-          {current.src ? (
+          {current.video ? (
+            <video
+              key={current.video}
+              src={current.video}
+              poster={current.src}
+              aria-label={current.alt}
+              controls
+              playsInline
+              preload="metadata"
+              className="absolute inset-0 h-full w-full object-contain"
+            />
+          ) : current.src ? (
             <Image
               key={current.src}
               src={current.src}
