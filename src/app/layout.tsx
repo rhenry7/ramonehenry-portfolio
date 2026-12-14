@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { Space_Mono } from "next/font/google";
 import { profile } from "@/content/site";
 import "./globals.css";
+
+// Monospace face for window titles, buttons, menus and icon labels.
+const spaceMono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-space-mono" });
 
 const description = `${profile.name} — ${profile.headline} ${profile.title} in ${profile.location}.`;
 
@@ -21,13 +25,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#008080",
+  themeColor: "#e0dfd5",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: browser extensions (e.g. LanguageTool) add attributes to <html>.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={spaceMono.variable} suppressHydrationWarning>
       <body>
         <a
           href="#main"

@@ -45,6 +45,8 @@ export type Project = {
   sections: Section[];
   /** Images for the viewer, in order. When set, used instead of the cover + section images. */
   gallery?: Img[];
+  /** A few short tags shown as chips in the desktop hover preview, most relevant first. */
+  tags?: string[];
 };
 
 export const profile = {
@@ -67,10 +69,11 @@ export const profile = {
 export const projects: Project[] = [
   {
     slug: "bmo-assistant",
-    title: "BMO The Robot - 3D print + Raspberry Pi AI assistant",
-    kicker: "Side project · Raspberry Pi + on-device speech",
+    tags: ["Hardware", "3D Printing", "Voice UI", "Python"],
+    title: "BMO The Robot: 3D Printed Robot Assistant",
+    kicker: "Side project · Hardware, 3D printing, and software",
     summary:
-      "A 3D-printed BMO that works as a kitchen transit board and a voice assistant. It shows live NYC subway and bus times, weather, and scores, and answers “Hey BMO” questions out loud in about two seconds, with speech recognition and the voice running on the Pi.",
+      "A 3D-printed desk robot that shows the time, live NYC train and bus arrivals, weather, and sports scores, and answers “Hey BMO” questions out loud, including quick facts looked up over the network. Building it took hardware, 3D design, embedded Linux, speech, and UI work, and a lot of problem solving along the way.",
     year: "Nov 2026 – Present",
     role: "Solo — hardware, 3D printing, and software",
     stack: [
@@ -104,7 +107,7 @@ export const projects: Project[] = [
       {
         heading: "Overview",
         body: [
-          "BMO started as an LED-style departure board for my kitchen and grew a voice. It runs on a Raspberry Pi 4 behind a 4.3-inch touchscreen inside a 3D-printed BMO body. You swipe between BMO’s face, transit, sports, today, and settings. Ten seconds after the last touch it goes back to the face.",
+          "BMO is a desk robot I designed, printed, wired, and programmed. It runs on a Raspberry Pi 4 behind a 4.3-inch touchscreen inside a 3D-printed BMO body. You swipe between BMO’s face, the time and trains, sports, today, and settings. Ten seconds after the last touch it goes back to the face.",
           "Say “Hey BMO, when’s the next train?” and it answers out loud. The face shows what it’s doing (listening, thinking, speaking) without captions.",
         ],
       },
@@ -174,6 +177,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ai-music-recs",
+    tags: ["Product Design", "AI Recs", "Flutter", "Mobile"],
     title: "FullStack Flutter Music Tracker",
     kicker: "Side project · Juxeboxd · Flutter + GenAI",
     summary:
@@ -261,6 +265,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ai-dungeons-and-dragons",
+    tags: ["LLM Prompting", "Game Design", "C#"],
     title: "AI Dungeons & Dragons",
     kicker: "Side project · C# + OpenAI",
     summary:
@@ -295,6 +300,7 @@ export const projects: Project[] = [
   },
   {
     slug: "fatfowl",
+    tags: ["Illustration", "Animation", "Game Design", "Godot"],
     title: "2D Game Development",
     kicker: "Side project · Godot game",
     summary:
@@ -353,6 +359,7 @@ export const projects: Project[] = [
   },
   {
     slug: "shleepy",
+    tags: ["UX Research", "Design System", "React Native", "Mobile"],
     title: "FullStack React Native Sleep App",
     kicker: "Side project · Full-stack React Native Sleep App",
     summary:

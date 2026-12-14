@@ -12,6 +12,7 @@ import { getBinItem, getProject, profile, projectImages, projects } from "@/cont
 import { Icon, type IconName } from "./icons";
 import { IconButton } from "./icon-button";
 import { useIconDrag } from "./use-icon-drag";
+import { PEEK_WIDTH, Peek } from "./peek";
 import { Window, type Placement } from "./window";
 import { AboutWindow, BinItemWindow, DesignWindow, ProjectWindow, RecycleBinWindow } from "./contents";
 
@@ -125,17 +126,17 @@ const desktopItems: DesktopItem[] = [
  * plain column. "Arrange Icons" (right-click the desktop) returns here.
  */
 const DEFAULT_LAYOUT: Record<string, [number, number]> = {
-  about: [0, 0.0208],
-  resume: [0, 0.1278],
-  "project:ai-music-recs": [0.4281, 0.3683],
-  "project:shleepy": [0.5048, 0.4773],
-  "project:bmo-assistant": [0.7, 0.2],
-  "project:fatfowl": [0.6004, 0.8729],
-  design: [0.0587, 0.8622],
-  "project:ai-dungeons-and-dragons": [0.0066, 0.9915],
-  linkedin: [1, 0.0123],
-  github: [0.973, 0.9103],
-  bin: [0.973, 1],
+  about: [0, 0.0204],
+  github: [0.0607, 0.0131],
+  resume: [0, 0.1297],
+  design: [0, 0.2347],
+  "project:ai-dungeons-and-dragons": [0, 0.3382],
+  "project:ai-music-recs": [0, 0.4694],
+  "project:shleepy": [0, 0.605],
+  "project:fatfowl": [0, 0.7566],
+  "project:bmo-assistant": [0, 0.8805],
+  linkedin: [0.9941, 0.9052],
+  bin: [0.9911, 1.0248],
 };
 
 const cornerItems: DesktopItem[] = [
@@ -180,6 +181,24 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
   const zTop = useRef(10);
   const desktopRef = useRef<HTMLElement>(null);
   const icons = useIconDrag(desktopRef, (id) => setSelected(`desk:${id}`));
+
+  // Hover preview for project folders: shown after a short pause, like a tooltip,
+  // on whichever side of the icon has room.
+  const [peek, setPeek] = useState<{ id: string; left: boolean; up: boolean } | null>(null);
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hidePeek = () => {
+    if (peekTimer.current) clearTimeout(peekTimer.current);
+    setPeek(null);
+  };
+  const showPeek = (id: string, el: HTMLElement) => {
+    if (peekTimer.current) clearTimeout(peekTimer.current);
+    peekTimer.current = setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      const d = desktopRef.current?.getBoundingClientRect();
+      if (!d) return;
+      setPeek({ id, left: r.right + PEEK_WIDTH + 8 > d.right, up: r.top + 200 > d.bottom });
+    }, 350);
+  };
 
   const visible = wins.filter((w) => !w.min);
   const active = visible.length
@@ -280,11 +299,13 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
       !icons.positions && at
         ? "md:absolute md:left-[calc((100%-100px)*var(--fx))] md:top-[calc((100%-95px)*var(--fy))]"
         : "";
+    const project = item.id.startsWith(PROJECT) ? getProject(item.id.slice(PROJECT.length)) : undefined;
+    const drag = icons.handlers(item.id);
     return (
       <li
         key={item.id}
         data-icon-id={item.id}
-        className={`touch-none ${layout}`}
+        className={`relative touch-none ${layout}`}
         style={
           icons.positions
             ? { position: "absolute", left: pos?.x ?? 0, top: pos?.y ?? 0 }
@@ -292,12 +313,19 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
               ? ({ "--fx": at[0], "--fy": at[1] } as CSSProperties)
               : undefined
         }
-        {...icons.handlers(item.id)}
+        {...drag}
+        onPointerDown={(e) => {
+          hidePeek();
+          drag.onPointerDown(e);
+        }}
+        onPointerEnter={project ? (e) => e.pointerType === "mouse" && showPeek(item.id, e.currentTarget) : undefined}
+        onPointerLeave={project ? hidePeek : undefined}
       >
+        {project && peek?.id === item.id && <Peek project={project} left={peek.left} up={peek.up} />}
         <IconButton
           icon={item.icon}
           label={item.label}
-          hint={item.hint}
+          hint={project ? undefined : item.hint}
           href={item.href}
           selected={selected === `desk:${item.id}`}
           onSelect={() => setSelected(`desk:${item.id}`)}
@@ -401,7 +429,7 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
         {menuAt && (
           <ul
             role="menu"
-            className="raised absolute z-[10000] min-w-40 p-[3px]"
+            className="raised absolute z-[10000] min-w-40 p-1"
             style={{ left: menuAt.x, top: menuAt.y }}
             onPointerDown={(e) => e.stopPropagation()}
           >
@@ -468,10 +496,10 @@ function StartMenu({ open }: { open: (id: string) => void }) {
     <div
       ref={menu}
       id="start-menu"
-      className="raised absolute bottom-0 left-0 z-[10000] flex p-[3px]"
+      className="raised absolute bottom-2 left-2 z-[10000] flex gap-1 p-1"
     >
-      <div className="flex w-7 items-end bg-gradient-to-t from-title to-[#1084d0] pb-2">
-        <span className="rotate-180 text-lg font-bold whitespace-nowrap text-white [writing-mode:vertical-rl]">
+      <div className="flex w-8 items-end rounded-md border-2 border-ink bg-titlebar pb-2">
+        <span className="rotate-180 font-mono text-lg font-bold whitespace-nowrap text-ink [writing-mode:vertical-rl]">
           Ramone <span className="font-normal">Henry</span>
         </span>
       </div>
@@ -479,13 +507,13 @@ function StartMenu({ open }: { open: (id: string) => void }) {
         {projects.map((p) => item(PROJECT + p.slug, "folder", p.title))}
         <li
           role="separator"
-          className="mx-1 my-1 border-t border-bevel border-b border-b-white"
+          className="mx-1 my-1 border-t-2 border-dashed border-bevel"
         />
         {item("about", "computer", "About Me")}
         {item("design", "paint", "Design background")}
         <li
           role="separator"
-          className="mx-1 my-1 border-t border-bevel border-b border-b-white"
+          className="mx-1 my-1 border-t-2 border-dashed border-bevel"
         />
         {link(profile.resume, "resume", "Résumé (PDF)")}
         {link(profile.links.github, "terminal", "GitHub")}
@@ -509,10 +537,10 @@ function Taskbar({
   onTask: (id: string) => void;
 }) {
   return (
-    <footer className="raised relative z-[10001] flex h-[34px] shrink-0 items-center gap-1 px-1 shadow-[inset_0_1px_#dfdfdf,inset_0_2px_#fff]">
+    <footer className="relative z-[10001] flex h-[42px] shrink-0 items-center gap-2 border-t-2 border-ink bg-face px-2">
       <button
         type="button"
-        className="btn min-w-0 px-1.5 font-bold"
+        className="btn min-w-0 bg-titlebar px-2 hover:bg-[#ff8c1a]"
         aria-expanded={startOpen}
         aria-controls="start-menu"
         onClick={onStart}
@@ -521,7 +549,7 @@ function Taskbar({
         <span>Start</span>
       </button>
       <span
-        className="mx-0.5 h-6 border-l border-bevel border-r border-r-white"
+        className="h-6 border-l-2 border-dashed border-bevel"
         aria-hidden
       />
       <ul

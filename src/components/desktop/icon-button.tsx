@@ -34,7 +34,7 @@ export function IconButton({
   const className = `icon ${wide ? "w-[100px]" : ""}`;
   const body = (
     <>
-      <Icon name={icon} />
+      <Icon name={icon} size={37} />
       <span className={`icon-label ${selected ? "" : "line-clamp-3"}`}>{label}</span>
     </>
   );
