@@ -203,6 +203,7 @@ export const projects: Project[] = [
     ],
     cover: { alt: "Music tracker app screens", label: "Music tracker — app screens", ratio: 16 / 10 },
     gallery: [
+      { src: "/images/music-phones.jpg", alt: "Two iPhones on a green background showing the Popular feed and the For You feed", label: "Popular and For You feeds on iPhone", ratio: 1 },
       { src: "/images/music-01.jpg", alt: "Popular feed: review cards with album art, star ratings, review text, and genre tags", label: "Popular feed", ratio: 0.5800 },
       { src: "/images/music-02.jpg", alt: "Popular feed with tag filters and a longer review", label: "Popular feed: tags", ratio: 0.5850 },
       { src: "/images/music-03.jpg", alt: "Profile: top tracks, edit profile, and the user's reviews", label: "Profile", ratio: 0.5986 },
