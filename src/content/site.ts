@@ -203,15 +203,10 @@ export const projects: Project[] = [
     ],
     cover: { alt: "Music tracker app screens", label: "Music tracker — app screens", ratio: 16 / 10 },
     gallery: [
-      { src: "/images/music-phones.jpg", alt: "Two iPhones on a green background showing the Popular feed and the For You feed", label: "Popular and For You feeds on iPhone", ratio: 1 },
-      { src: "/images/music-01.jpg", alt: "Popular feed: review cards with album art, star ratings, review text, and genre tags", label: "Popular feed", ratio: 0.5800 },
-      { src: "/images/music-02.jpg", alt: "Popular feed with tag filters and a longer review", label: "Popular feed: tags", ratio: 0.5850 },
-      { src: "/images/music-03.jpg", alt: "Profile: top tracks, edit profile, and the user's reviews", label: "Profile", ratio: 0.5986 },
-      { src: "/images/music-04.jpg", alt: "For You feed, with a reason on each card such as Sounds like Oliver Tree, which you rated highly", label: "For You recommendations", ratio: 0.5879 },
-      { src: "/images/music-05.jpg", alt: "Best New Music: album reviews from The Guardian, The Quietus, NME, Pitchfork, Stereogum, and Billboard", label: "Best New Music", ratio: 0.5879 },
-      { src: "/images/music-06.jpg", alt: "Search for One Love: matching reviews, reviews that match the vibe, and songs to review", label: "Search", ratio: 0.5871 },
-      { src: "/images/music-07.jpg", alt: "Writing a review: star rating, tags, and review text", label: "Write a review", ratio: 0.5921 },
-      { src: "/images/music-08.jpg", alt: "Add page: highly rated songs to review and suggested reviewers to follow", label: "Add page", ratio: 0.5829 },
+      { src: "/images/music-iphones.jpg", alt: "Two iPhones on a light studio background: the Popular feed of song reviews, and the Add page with songs to review and suggested reviewers", label: "Popular feed and Add page", ratio: 1 },
+      { src: "/images/music-iphones-2.jpg", alt: "Two iPhones: the For You feed, with a reason on each card such as Sounds like Oliver Tree, which you rated highly, and a profile with top tracks and the user's reviews", label: "For You feed and Profile", ratio: 1 },
+      { src: "/images/music-iphones-3.jpg", alt: "Two iPhones: search results for One Love, with matching reviews, reviews that match the vibe, and songs to review; and writing a review with a star rating, tags, and review text", label: "Search and Write a review", ratio: 1 },
+      { src: "/images/music-iphones-4.jpg", alt: "An iPhone showing Best New Music: album reviews from The Guardian, The Quietus, NME, Pitchfork, Stereogum, and Billboard", label: "Best New Music", ratio: 1 },
     ],
     sections: [
       {
