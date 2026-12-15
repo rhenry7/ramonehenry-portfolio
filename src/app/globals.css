@@ -340,3 +340,11 @@ body {
     animation: none;
   }
 }
+
+/* Short screens: the left icon column wraps into a second column, so the
+   Welcome window opens one column further right to keep both visible. */
+@media (min-width: 768px) and (max-height: 780px) {
+  :root {
+    --welcome-left: 270px;
+  }
+}

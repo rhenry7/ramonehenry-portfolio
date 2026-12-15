@@ -57,9 +57,9 @@ export const profile = {
   siteUrl: "https://www.ramonehenry.work",
   resume: "/Ramone_Henry_Resume.pdf",
   headline: "Frontend engineer building React, Flutter, and AI-powered products.",
+  firstName: "Ramone",
   intro:
-    "Six years shipping production software, backed by six years in UI/UX design. I enjoy building design systems, real-time interfaces, and fast cross-platform applications!",
-  availability: "Open to new roles.",
+    "I’m a software engineer with 6+ years of shipping production code and 6 years of UX/UI design experience. I work across frontend, full-stack, and mobile (React, TypeScript, Flutter, Dart) and specialize in turning designs into polished products, increasingly with AI and agentic engineering. Let’s get in touch!",
   links: {
     github: "https://github.com/rhenry7",
     linkedin: "https://www.linkedin.com/in/ramone-henry-28360a133/",
@@ -529,7 +529,10 @@ export type BinItem = {
   /** The main button, e.g. "Play game". */
   play: Link;
   code?: Link;
+  /** Shown first, e.g. the game in progress. */
   image: Img;
+  /** More screenshots, shown after `image` in the carousel. */
+  gallery?: Img[];
 };
 
 export const recycleBin: BinItem[] = [
@@ -570,6 +573,26 @@ export const recycleBin: BinItem[] = [
       label: "Blackjack",
       ratio: 1056 / 820,
     },
+    gallery: [
+      {
+        src: "/images/bin-blackjack-queens.jpg",
+        alt: "Printed mockup of the Queen of Clubs and Queen of Spades leaning against a red and green wall",
+        label: "Queens, printed mockup",
+        ratio: 1600 / 1262,
+      },
+      {
+        src: "/images/bin-blackjack-deck.jpg",
+        alt: "All twelve face cards: kings, queens, and jacks of hearts, spades, clubs, and diamonds, each a flat illustrated character in patterned clothing",
+        label: "All twelve face cards",
+        ratio: 1000 / 2172,
+      },
+      {
+        src: "/images/bin-blackjack-faces.gif",
+        alt: "Animation cycling through the face-card characters on textured paper",
+        label: "Face cards, animated",
+        ratio: 400 / 720,
+      },
+    ],
   },
   {
     slug: "drum-pad",

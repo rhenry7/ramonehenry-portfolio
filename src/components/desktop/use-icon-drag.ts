@@ -5,11 +5,15 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type Pointer
 type Pos = { x: number; y: number };
 export type IconPositions = Record<string, Pos>;
 
-const STORAGE_KEY = "desktop-icon-positions";
+// Bump the version whenever the default layout changes: positions saved for an
+// older layout are then dropped, so returning visitors get the new one.
+const STORAGE_KEY = "desktop-icon-positions-v2";
+const OLD_KEYS = ["desktop-icon-positions"];
 const DRAG_THRESHOLD = 4; // px before a press becomes a drag
 
 function load(): IconPositions | null {
   try {
+    for (const k of OLD_KEYS) window.localStorage.removeItem(k);
     const raw = window.localStorage.getItem(STORAGE_KEY);
     return raw ? (JSON.parse(raw) as IconPositions) : null;
   } catch {

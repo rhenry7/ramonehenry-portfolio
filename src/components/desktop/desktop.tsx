@@ -66,7 +66,7 @@ function windowDef(id: string): WinDef | null {
   switch (id) {
     case "bin":
       return {
-        title: "Miscellaneous",
+        title: "Misc",
         icon: "recycle",
         width: 480,
         height: 300,
@@ -78,9 +78,10 @@ function windowDef(id: string): WinDef | null {
         title: "Welcome",
         icon: "computer",
         width: 560,
-        height: 460,
-        // Just right of the two icon columns, so it never covers them.
-        placement: { left: `${GRID.pad + 2 * GRID.cellW + 24}px`, top: "16px" },
+        height: 279,
+        // Just right of the icon column, so it never covers it. On short
+        // screens the column wraps into two; globals.css moves it over then.
+        placement: { left: `var(--welcome-left, ${GRID.pad + GRID.cellW + 24}px)`, top: "16px" },
         render: () => <AboutWindow />,
       };
     case "design":
@@ -111,42 +112,43 @@ const projectItem = (p: (typeof projects)[number]): DesktopItem => ({
   hint: `${p.title} — ${p.kicker}`,
 });
 
-/** Newest and strongest first. Projects missing here go at the end. */
-const PROJECT_ORDER = ["bmo-assistant", "ai-music-recs", "shleepy", "ai-dungeons-and-dragons", "fatfowl"];
+/** Order down the left column. Projects missing here go at the end. */
+const PROJECT_ORDER = ["ai-dungeons-and-dragons", "ai-music-recs", "shleepy", "fatfowl", "bmo-assistant"];
 const rank = (slug: string) => {
   const i = PROJECT_ORDER.indexOf(slug);
   return i === -1 ? PROJECT_ORDER.length : i;
 };
 
 /**
- * The desktop's icons in three stacks: "about me" down the left edge, the
- * projects in the next column, and links plus Miscellaneous in the
- * bottom-right corner. Every stack uses the same gap, so spacing matches
- * everywhere. Phones get one plain column with the corner stack bottom-right.
+ * The desktop's icons in stacks: "about me" then the projects down the left
+ * edge (wrapping into a second column on short screens), LinkedIn and GitHub
+ * in the top-right corner, and Misc alone in the bottom-right. Every stack uses
+ * the same gap, so spacing matches everywhere. Phones get one plain column
+ * with Misc bottom-right.
  * "Arrange Icons" (right-click the desktop) returns to this layout.
  */
 const iconGroups: { label: string; items: DesktopItem[]; place: string }[] = [
   {
-    label: "About",
+    label: "About and projects",
     items: [
       { id: "about", icon: "computer", label: "About Me" },
       { id: "resume", icon: "resume", label: "Résumé.pdf", href: profile.resume },
       { id: "design", icon: "paint", label: "Design" },
+      ...[...projects].sort((a, b) => rank(a.slug) - rank(b.slug)).map(projectItem),
     ],
-    place: "md:absolute md:left-[14px] md:top-[14px]",
-  },
-  {
-    label: "Projects",
-    items: [...projects].sort((a, b) => rank(a.slug) - rank(b.slug)).map(projectItem),
-    place: "md:absolute md:left-[130px] md:top-[14px]",
+    place: "md:absolute md:left-[14px] md:top-[14px] md:bottom-[4px] md:flex-wrap md:content-start md:gap-x-[16px]",
   },
   {
     label: "Links",
     items: [
-      { id: "github", icon: "terminal", label: "GitHub", href: profile.links.github },
       { id: "linkedin", icon: "globe", label: "LinkedIn", href: profile.links.linkedin },
-      { id: "bin", icon: "recycle", label: "Miscellaneous" },
+      { id: "github", icon: "terminal", label: "GitHub", href: profile.links.github },
     ],
+    place: "md:absolute md:right-[14px] md:top-[14px]",
+  },
+  {
+    label: "Misc",
+    items: [{ id: "bin", icon: "recycle", label: "Misc" }],
     place: "max-md:absolute max-md:right-2 max-md:bottom-2 md:absolute md:right-[14px] md:bottom-[4px]",
   },
 ];
@@ -364,8 +366,10 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
             <ul
               key={g.label}
               aria-label={g.label}
+              // Empty space inside a stack counts as the desktop (deselect, right-click menu).
+              data-desktop-bg
               className={
-                free ? "contents" : `flex flex-col gap-1 md:gap-[8px] ${g.label === "Links" ? "" : "max-md:contents"} ${g.place}`
+                free ? "contents" : `flex flex-col gap-1 md:gap-[8px] ${g.label === "Misc" ? "" : "max-md:contents"} ${g.place}`
               }
             >
               {g.items.map((item) => desktopIcon(item))}

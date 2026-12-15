@@ -124,15 +124,9 @@ export function AboutWindow() {
             {profile.title} · {profile.location}
           </p>
           <h2 className="mt-1 text-2xl font-bold leading-tight">
-            Hi! I&apos;m <span className="text-title">{profile.name}</span>.
+            Hey, I’m <span className="text-title">{profile.firstName}</span>!
           </h2>
-          <p className="mt-3 font-bold">{profile.headline}</p>
-          <p className="mt-2">{profile.intro}</p>
-          <p className="field mt-4 flex items-center gap-2 px-3 py-2">
-            <span className="inline-block h-2.5 w-2.5 shrink-0 bg-[#2f9e44]" aria-hidden />
-            {profile.availability}
-          </p>
-          <p className="mt-3 text-xs">Tip: double-click a project folder on the desktop to open it, or use the Start menu.</p>
+          <p className="mt-3">{profile.intro}</p>
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap justify-end gap-2">
@@ -151,7 +145,7 @@ export function AboutWindow() {
 export function RecycleBinWindow({ open }: { open: (id: string) => void }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ul className="field scroll folder-view flex min-h-0 flex-1 flex-wrap content-start gap-2 p-3" aria-label="Miscellaneous">
+      <ul className="field scroll folder-view flex min-h-0 flex-1 flex-wrap content-start gap-2 p-3" aria-label="Misc">
         {recycleBin.map((b) => (
           <li key={b.slug}>
             <IconButton
@@ -167,10 +161,6 @@ export function RecycleBinWindow({ open }: { open: (id: string) => void }) {
           </li>
         ))}
       </ul>
-      <div className="mt-1 flex shrink-0 gap-1 text-xs">
-        <p className="status flex-1 px-2 py-0.5">{recycleBin.length} object(s)</p>
-        <p className="status px-2 py-0.5">Click one to open it</p>
-      </div>
     </div>
   );
 }
@@ -179,7 +169,7 @@ export function RecycleBinWindow({ open }: { open: (id: string) => void }) {
 export function BinItemWindow({ item }: { item: BinItem }) {
   return (
     <TwoColumn
-      images={<Carousel key={item.slug} images={[item.image]} title={item.title} />}
+      images={<Carousel key={item.slug} images={[item.image, ...(item.gallery ?? [])]} title={item.title} />}
       text={
         <article>
           <p className="text-xs font-bold text-title">{item.kicker}</p>
@@ -196,7 +186,7 @@ export function BinItemWindow({ item }: { item: BinItem }) {
             <dd>{item.stack.join(", ")}</dd>
           </dl>
           <p className="mt-5 flex flex-wrap gap-2">
-            <a className="btn px-5 font-bold" href={item.play.href} target="_blank" rel="noopener">
+            <a className="btn btn-primary px-5 font-bold" href={item.play.href} target="_blank" rel="noopener">
               <span>▶ {item.play.label}</span>
             </a>
             {item.code && (
