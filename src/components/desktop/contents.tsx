@@ -98,19 +98,13 @@ export function ProjectWindow({ project }: { project: Project }) {
   );
 }
 
+/** Just the slides: each one's caption bar says what it is. */
 export function DesignWindow() {
   return (
-    <TwoColumn
-      images={<Carousel images={designWork} title="Design background" />}
-      text={
-        <article>
-          <h2 className="text-xl font-bold leading-tight">Digital Illustration</h2>
-          <p className="mt-3">
-            I have designed for brands including Viacom, CBS, and Macy&apos;s, and studied Communications Design at Pratt. I focus on type, spacing, and interaction details.
-          </p>
-        </article>
-      }
-    />
+    <div className="flex h-full min-h-0 flex-col p-1">
+      {/* The slides fill the whole window, and flat artwork needs a light touch. */}
+      <Carousel images={designWork} title="Design background" sizes="(min-width: 768px) 1000px, 100vw" quality={90} />
+    </div>
   );
 }
 

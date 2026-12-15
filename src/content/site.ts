@@ -498,10 +498,11 @@ export const designWork: Img[] = [
   { src: "/images/design-05.jpg", alt: "Petals alphabet as white outlines on black", label: "Typography: Petals outline", ratio: 0.5122 },
   { src: "/images/design-06.jpg", alt: "The letter v from Petals in filled, outline, and solid styles", label: "Typography: Petals, v", ratio: 1.6965 },
   { src: "/images/design-07.jpg", alt: "The letter r from Petals in filled, outline, and solid styles", label: "Typography: Petals, r", ratio: 1.6231 },
-  { src: "/images/design-08.jpg", alt: "Two Mondrian-style robots boxing in a ring", label: "Illustration: Mondrian bots", ratio: 1.3235 },
-  { src: "/images/design-09.jpg", alt: "A Mondrian-style mecha robot in red, yellow, and blue", label: "Illustration: Mondrian bots", ratio: 0.6433 },
+  { src: "/images/design-08-bots.webp", alt: "Two Mondrian-style robots, one red and one blue, boxing in a yellow ring", label: "Illustration: Mondrian bots", ratio: 2800 / 1763 },
+  { src: "/images/design-09-mecha.webp", alt: "A Mondrian-style mecha robot in red, yellow, and blue, standing with a shield", label: "Illustration: Mondrian bots", ratio: 2800 / 1857 },
   { src: "/images/design-10.jpg", alt: "Four Mondrian-style robots drawn in blue outlines", label: "Illustration: Mondrian bots", ratio: 1.2422 },
   { src: "/images/design-11.jpg", alt: "Queen of Clubs and Queen of Spades playing cards with illustrated characters", label: "Illustration: playing cards", ratio: 1.2676 },
+  { src: "/images/design-12-logos-full.jpg", alt: "Nine logo designs in white on black, including Little Barn, FitKit, What’s Up, Cynthia?, and Female Founders Institute", label: "Logo design", ratio: 2000 / 1383 },
 ];
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);

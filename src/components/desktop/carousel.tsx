@@ -9,7 +9,19 @@ import type { Img } from "@/content/site";
  * time, shown whole (not cropped), with ◀ ▶ buttons, arrow keys and swipe.
  * Images without a `src` show a labeled placeholder; an item with `video` plays it.
  */
-export function Carousel({ images, title }: { images: Img[]; title: string }) {
+export function Carousel({
+  images,
+  title,
+  sizes = "(min-width: 768px) 50vw, 100vw",
+  quality,
+}: {
+  images: Img[];
+  title: string;
+  /** How wide the carousel shows on screen, so the right image size is fetched. */
+  sizes?: string;
+  /** Compression quality; must be listed in `images.qualities` in next.config.ts. */
+  quality?: number;
+}) {
   const [index, setIndex] = useState(0);
   const startX = useRef<number | null>(null);
   const count = images.length;
@@ -69,7 +81,8 @@ export function Carousel({ images, title }: { images: Img[]; title: string }) {
               src={current.src}
               alt={current.alt}
               fill
-              sizes="(min-width: 768px) 50vw, 100vw"
+              sizes={sizes}
+              quality={quality}
               className="object-contain"
               draggable={false}
             />

@@ -88,7 +88,7 @@ function windowDef(id: string): WinDef | null {
       return {
         title: "Design background",
         icon: "paint",
-        width: 1250,
+        width: 1000,
         height: 880,
         placement: "center",
         render: () => <DesignWindow />,
