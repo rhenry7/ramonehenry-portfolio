@@ -5,13 +5,12 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import { getBinItem, getProject, profile, projectImages, projects } from "@/content/site";
 import { Icon, type IconName } from "./icons";
 import { IconButton } from "./icon-button";
-import { useIconDrag } from "./use-icon-drag";
+import { GRID, useIconDrag } from "./use-icon-drag";
 import { PEEK_WIDTH, Peek } from "./peek";
 import { Window, type Placement } from "./window";
 import { AboutWindow, BinItemWindow, DesignWindow, ProjectWindow, RecycleBinWindow } from "./contents";
@@ -36,6 +35,7 @@ type WinDef = {
 
 const PROJECT = "project:";
 const BIN = "bin:";
+
 
 function windowDef(id: string): WinDef | null {
   if (id.startsWith(PROJECT)) {
@@ -79,8 +79,8 @@ function windowDef(id: string): WinDef | null {
         icon: "computer",
         width: 560,
         height: 460,
-        // Top-left corner of the desktop.
-        placement: { left: "16px", top: "16px" },
+        // Just right of the two icon columns, so it never covers them.
+        placement: { left: `${GRID.pad + 2 * GRID.cellW + 24}px`, top: "16px" },
         render: () => <AboutWindow />,
       };
     case "design":
@@ -104,55 +104,53 @@ type DesktopItem = {
   href?: string;
 };
 
-const desktopItems: DesktopItem[] = [
-  { id: "about", icon: "computer", label: "About Me" },
-  { id: "bin", icon: "recycle", label: "Miscellaneous" },
-  // One folder per project, right on the desktop.
-  ...projects.map((p): DesktopItem => ({
-    id: PROJECT + p.slug,
-    icon: "folder",
-    label: p.title,
-    hint: `${p.title} — ${p.kicker}`,
-  })),
-  { id: "design", icon: "paint", label: "Design" },
-  { id: "resume", icon: "resume", label: "Résumé.pdf", href: profile.resume },
-];
+const projectItem = (p: (typeof projects)[number]): DesktopItem => ({
+  id: PROJECT + p.slug,
+  icon: "folder",
+  label: p.title,
+  hint: `${p.title} — ${p.kicker}`,
+});
 
-/** Shortcuts pinned to the bottom-right corner of the desktop. */
-/**
- * Where icons sit when someone first lands (screens 768px and wider), as
- * fractions of the desktop: [across, down], 0 = left/top edge, 1 = right/bottom
- * edge. Fractions keep the layout's shape on any screen size. Phones use the
- * plain column. "Arrange Icons" (right-click the desktop) returns here.
- */
-const DEFAULT_LAYOUT: Record<string, [number, number]> = {
-  about: [0, 0.0204],
-  github: [0.0607, 0.0131],
-  resume: [0, 0.1297],
-  design: [0, 0.2347],
-  "project:ai-dungeons-and-dragons": [0, 0.3382],
-  "project:ai-music-recs": [0, 0.4694],
-  "project:shleepy": [0, 0.605],
-  "project:fatfowl": [0, 0.7566],
-  "project:bmo-assistant": [0, 0.8805],
-  linkedin: [0.9941, 0.9052],
-  bin: [0.9911, 1.0248],
+/** Newest and strongest first. Projects missing here go at the end. */
+const PROJECT_ORDER = ["bmo-assistant", "ai-music-recs", "shleepy", "ai-dungeons-and-dragons", "fatfowl"];
+const rank = (slug: string) => {
+  const i = PROJECT_ORDER.indexOf(slug);
+  return i === -1 ? PROJECT_ORDER.length : i;
 };
 
-const cornerItems: DesktopItem[] = [
+/**
+ * The desktop's icons in three stacks: "about me" down the left edge, the
+ * projects in the next column, and links plus Miscellaneous in the
+ * bottom-right corner. Every stack uses the same gap, so spacing matches
+ * everywhere. Phones get one plain column with the corner stack bottom-right.
+ * "Arrange Icons" (right-click the desktop) returns to this layout.
+ */
+const iconGroups: { label: string; items: DesktopItem[]; place: string }[] = [
   {
-    id: "github",
-    icon: "terminal",
-    label: "GitHub",
-    href: profile.links.github,
+    label: "About",
+    items: [
+      { id: "about", icon: "computer", label: "About Me" },
+      { id: "resume", icon: "resume", label: "Résumé.pdf", href: profile.resume },
+      { id: "design", icon: "paint", label: "Design" },
+    ],
+    place: "md:absolute md:left-[14px] md:top-[14px]",
   },
   {
-    id: "linkedin",
-    icon: "globe",
-    label: "LinkedIn",
-    href: profile.links.linkedin,
+    label: "Projects",
+    items: [...projects].sort((a, b) => rank(a.slug) - rank(b.slug)).map(projectItem),
+    place: "md:absolute md:left-[130px] md:top-[14px]",
+  },
+  {
+    label: "Links",
+    items: [
+      { id: "github", icon: "terminal", label: "GitHub", href: profile.links.github },
+      { id: "linkedin", icon: "globe", label: "LinkedIn", href: profile.links.linkedin },
+      { id: "bin", icon: "recycle", label: "Miscellaneous" },
+    ],
+    place: "max-md:absolute max-md:right-2 max-md:bottom-2 md:absolute md:right-[14px] md:bottom-[4px]",
   },
 ];
+const allIcons = iconGroups.flatMap((g) => g.items);
 
 function initialWindows(project?: string): WinState[] {
   const base: WinState[] = [
@@ -278,7 +276,7 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
   const placed = (() => {
     if (!icons.positions) return null;
     const all = { ...icons.positions };
-    for (const item of [...desktopItems, ...cornerItems]) {
+    for (const item of allIcons) {
       if (all[item.id]) continue;
       for (let y = 8; ; y += 80) {
         const taken = Object.values(all).some((p) => Math.abs(p.x - 8) < 90 && Math.abs(p.y - y) < 70);
@@ -293,26 +291,14 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
 
   const desktopIcon = (item: DesktopItem) => {
     const pos = placed?.[item.id];
-    const at = DEFAULT_LAYOUT[item.id];
-    // Before anyone drags: the default layout, in CSS so the first paint is already right.
-    const layout =
-      !icons.positions && at
-        ? "md:absolute md:left-[calc((100%-100px)*var(--fx))] md:top-[calc((100%-95px)*var(--fy))]"
-        : "";
     const project = item.id.startsWith(PROJECT) ? getProject(item.id.slice(PROJECT.length)) : undefined;
     const drag = icons.handlers(item.id);
     return (
       <li
         key={item.id}
         data-icon-id={item.id}
-        className={`relative touch-none ${layout}`}
-        style={
-          icons.positions
-            ? { position: "absolute", left: pos?.x ?? 0, top: pos?.y ?? 0 }
-            : at
-              ? ({ "--fx": at[0], "--fy": at[1] } as CSSProperties)
-              : undefined
-        }
+        className="relative touch-none"
+        style={icons.positions ? { position: "absolute", left: pos?.x ?? 0, top: pos?.y ?? 0 } : undefined}
         {...drag}
         onPointerDown={(e) => {
           hidePeek();
@@ -369,27 +355,22 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
         <h1 className="sr-only">
           {profile.name} — {profile.title}
         </h1>
-        <nav aria-label="Desktop" className={free ? "contents" : "h-full"}>
-          <ul
-            data-desktop-bg
-            className={
-              free
-                ? "contents"
-                : "flex h-full flex-col flex-wrap content-start gap-x-2 gap-y-1 p-2 pb-24"
-            }
-          >
-            {desktopItems.map((item) => desktopIcon(item))}
-          </ul>
-          <ul
-            className={
-              free
-                ? "contents"
-                : "flex flex-col gap-1 max-md:absolute max-md:right-2 max-md:bottom-2"
-            }
-            aria-label="Links"
-          >
-            {cornerItems.map((item) => desktopIcon(item))}
-          </ul>
+        <nav
+          aria-label="Desktop"
+          data-desktop-bg
+          className={free ? "contents" : "flex h-full flex-col flex-wrap content-start gap-x-2 gap-y-1 p-2 pb-24"}
+        >
+          {iconGroups.map((g) => (
+            <ul
+              key={g.label}
+              aria-label={g.label}
+              className={
+                free ? "contents" : `flex flex-col gap-1 md:gap-[8px] ${g.label === "Links" ? "" : "max-md:contents"} ${g.place}`
+              }
+            >
+              {g.items.map((item) => desktopIcon(item))}
+            </ul>
+          ))}
         </nav>
 
         {wins.map((w) => {

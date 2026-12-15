@@ -26,6 +26,43 @@ function save(p: IconPositions | null) {
   }
 }
 
+/** Spacing shared by the default layout and snap-on-drop. */
+export const GRID = {
+  cellW: 116, // px between columns (icons are 100px wide)
+  gap: 8, // px between stacked icons, the same in every column
+  pad: 14, // px from the top and side edges
+  bottomPad: 4, // px from the bottom edge
+  iconW: 100,
+};
+
+type Box = { x: number; y: number; h: number };
+
+/**
+ * Where a dropped icon should settle: centered in the nearest column (counted
+ * from the left or the right edge), and stacked one gap away from the icon
+ * above or below it, or against the top or bottom edge. Returns null to leave
+ * the icon where it was dropped (far from anything, or the spot is taken).
+ */
+function snapSpot(pos: Pos, elH: number, w: number, h: number, others: Box[]): Pos | null {
+  const nearest = (v: number, list: number[]) =>
+    list.reduce<number | null>((best, c) => (best === null || Math.abs(c - v) < Math.abs(best - v) ? c : best), null);
+
+  const xs: number[] = [];
+  for (let x = GRID.pad; x <= w - GRID.iconW; x += GRID.cellW) xs.push(x);
+  for (let x = w - GRID.pad - GRID.iconW; x >= 0; x -= GRID.cellW) xs.push(x);
+  const x = nearest(pos.x, xs);
+  if (x === null) return null;
+
+  const column = others.filter((o) => Math.abs(o.x - x) < 12);
+  const ys = [GRID.pad, h - GRID.bottomPad - elH];
+  for (const o of column) ys.push(o.y + o.h + GRID.gap, o.y - GRID.gap - elH);
+  const y = nearest(pos.y, ys.filter((v) => v >= 0 && v <= h - elH));
+  const top = y !== null && Math.abs(y - pos.y) <= 60 ? y : pos.y;
+
+  const overlaps = column.some((o) => top < o.y + o.h && o.y < top + elH);
+  return overlaps ? null : { x: Math.round(x), y: Math.round(top) };
+}
+
 /**
  * Drag desktop icons anywhere, like the old Windows desktop.
  *
@@ -120,7 +157,25 @@ export function useIconDrag(area: RefObject<HTMLElement | null>, onDragStart: (i
         window.removeEventListener("pointercancel", end);
         const cur = drag.current;
         drag.current = null;
-        if (cur?.moving) {
+        if (cur?.moving && latest.current) {
+          // Line the icon up with its column and neighbors.
+          const root = area.current;
+          const dropped = latest.current[cur.id];
+          if (root && dropped) {
+            const box = root.getBoundingClientRect();
+            const heights: Record<string, number> = {};
+            root.querySelectorAll<HTMLElement>("[data-icon-id]").forEach((el) => {
+              heights[el.dataset.iconId!] = el.offsetHeight;
+            });
+            const others = Object.entries(latest.current)
+              .filter(([other]) => other !== cur.id)
+              .map(([other, p]) => ({ ...p, h: heights[other] ?? 70 }));
+            const spot = snapSpot(dropped, cur.el.offsetHeight, box.width, box.height, others);
+            if (spot) {
+              latest.current = { ...latest.current, [cur.id]: spot };
+              setPositions(latest.current);
+            }
+          }
           // The click that follows a drag shouldn't open or follow the icon.
           justDragged.current = true;
           setTimeout(() => (justDragged.current = false), 0);

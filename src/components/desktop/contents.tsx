@@ -61,7 +61,13 @@ export function ProjectWindow({ project }: { project: Project }) {
           {project.links.length > 0 && (
             <p className="mt-4 flex flex-wrap gap-2">
               {project.links.map((l) => (
-                <a key={l.href} className="btn" href={l.href} target="_blank" rel="noopener">
+                <a
+                  key={l.href}
+                  className={l.label === "Live app" ? "btn btn-primary" : "btn"}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener"
+                >
                   <span>{l.label} ↗</span>
                 </a>
               ))}
