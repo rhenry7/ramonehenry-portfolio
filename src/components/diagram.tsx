@@ -41,7 +41,7 @@ const diagrams: Record<NonNullable<Section["diagram"]>, { caption: string; steps
 export function Diagram({ name }: { name: NonNullable<Section["diagram"]> }) {
   const d = diagrams[name];
   return (
-    <figure className="my-5 border border-bevel bg-[#fdf1e6] rounded-lg p-3">
+    <figure className="my-5 border border-bevel bg-[#f4f4f4] p-3">
       <ol className="flex flex-col gap-1.5">
         {d.steps.map((s, i) => (
           <li key={s.title} className="flex flex-col items-stretch gap-1.5">
@@ -52,7 +52,7 @@ export function Diagram({ name }: { name: NonNullable<Section["diagram"]> }) {
             >
               <p className="font-mono text-[10px] text-bevel">{String(i + 1).padStart(2, "0")}</p>
               <p className="text-[13px] font-bold leading-snug">{s.title}</p>
-              <p className="text-xs leading-snug text-[#4a352c]">{s.detail}</p>
+              <p className="text-xs leading-snug text-[#404040]">{s.detail}</p>
             </div>
             {i < d.steps.length - 1 && (
               <span aria-hidden className="self-center text-center">

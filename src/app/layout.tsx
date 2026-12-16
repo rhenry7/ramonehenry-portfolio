@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Mono } from "next/font/google";
 import { profile } from "@/content/site";
 import "./globals.css";
-
-// Monospace face for window titles, buttons, menus and icon labels.
-const spaceMono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-space-mono" });
 
 const description = `${profile.name} — ${profile.headline} ${profile.title} in ${profile.location}.`;
 
@@ -25,14 +21,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#e0dfd5",
+  themeColor: "#008080",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: browser extensions (e.g. LanguageTool) add attributes to <html>.
-    <html lang="en" className={spaceMono.variable} suppressHydrationWarning>
-      <body>
+    // suppressHydrationWarning: browser extensions add attributes to <html> and <body> before
+    // React loads (e.g. LanguageTool, Grammarly's data-gr-* ones). It only covers these two
+    // elements' own attributes, not anything inside them.
+    <html lang="en" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[20000] focus:bg-white focus:px-3 focus:py-2"

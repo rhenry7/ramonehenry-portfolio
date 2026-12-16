@@ -1,25 +1,21 @@
 @import "tailwindcss";
 
 /*
- * A hand-drawn retro desktop: light warm-grey wallpaper, peach windows with thick
- * dark outlines and solid offset shadows, orange title bars, white rounded
- * buttons and fields, and a monospace face for the chrome.
- * The look is fixed (no dark mode).
+ * A 1995-style desktop: teal wallpaper, grey bevelled chrome, navy title bars.
+ * The look is fixed (no dark mode), like the real thing.
  */
 :root {
-  --desktop: #e0dfd5;
-  --face: #f2cbaa;
-  --face-2: #e7b48e; /* inactive title bars */
-  --ink: #1e0e0a;
-  --paper: #ffffff;
-  --orange: #f07800;
-  --accent-text: #a84300; /* orange that's readable as text on white and peach */
-  --purple: #6b5cb8;
-  --teal: #2fb4c3;
-  --yellow: #fdba21;
-  --red: #e8461e;
-  --line: #a7765a; /* hairlines and dividers */
-  --select: var(--purple);
+  --desktop: #008080;
+  --face: #c0c0c0;
+  --light: #dfdfdf;
+  --highlight: #ffffff;
+  --shadow: #808080;
+  --dark: #0a0a0a;
+  --title: #000080;
+  --title-2: #1084d0;
+  --title-off: #808080;
+  --title-off-2: #b5b5b5;
+  --select: #000080;
   --cursor-arrow: url("/cursors/arrow.svg") 1 0, default;
   --cursor-hand: url("/cursors/hand.svg") 5 0, pointer;
 }
@@ -27,16 +23,11 @@
 @theme inline {
   --color-desktop: var(--desktop);
   --color-face: var(--face);
-  --color-ink: var(--ink);
-  --color-bevel: var(--line);
-  --color-title: var(--accent-text);
-  --color-titlebar: var(--orange);
+  --color-bevel: var(--shadow);
+  --color-title: var(--title);
   --color-select: var(--select);
-  --color-purple: var(--purple);
-  --color-teal: var(--teal);
-  --color-yellow: var(--yellow);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: var(--font-space-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: Tahoma, "MS Sans Serif", Geneva, Verdana, ui-sans-serif, sans-serif;
+  --font-mono: "Lucida Console", "Courier New", ui-monospace, monospace;
 }
 
 html,
@@ -62,7 +53,7 @@ select,
 
 body {
   background: var(--desktop);
-  color: var(--ink);
+  color: #000;
   font-family: var(--font-sans);
   font-size: 13px;
   overflow: hidden;
@@ -73,38 +64,41 @@ body {
   color: #fff;
 }
 
-/* In the base layer so a component's own outline-none still wins. */
-@layer base {
-  :focus-visible {
-    outline: 2px dashed var(--ink);
-    outline-offset: -5px;
-  }
+:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
 }
 
 /* Custom chrome lives in the components layer so Tailwind utilities can override it. */
 @layer components {
-/* ---- Surfaces ---- */
+/* ---- Bevels ---- */
 .raised {
   background: var(--face);
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow:
+    inset -1px -1px var(--dark),
+    inset 1px 1px var(--light),
+    inset -2px -2px var(--shadow),
+    inset 2px 2px var(--highlight);
 }
 .sunken {
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  box-shadow:
+    inset -1px -1px var(--highlight),
+    inset 1px 1px var(--shadow),
+    inset -2px -2px var(--light),
+    inset 2px 2px var(--dark);
 }
 .field {
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+  background: #fff;
+  box-shadow:
+    inset -1px -1px var(--highlight),
+    inset 1px 1px var(--shadow),
+    inset -2px -2px var(--light),
+    inset 2px 2px var(--dark);
 }
 .status {
-  background: var(--face);
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  font-family: var(--font-mono);
+  box-shadow:
+    inset -1px -1px var(--highlight),
+    inset 1px 1px var(--shadow);
 }
 
 /* ---- Buttons ---- */
@@ -113,65 +107,71 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 28px;
+  min-height: 26px;
   min-width: 75px;
   padding: 3px 12px;
-  background-color: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  border: 2px solid var(--ink);
-  border-radius: 7px;
-  box-shadow: 3px 3px 0 var(--ink);
+  background-color: var(--face);
+  color: #000;
+  font: inherit;
   cursor: var(--cursor-hand);
   text-decoration: none;
-  transition: transform 60ms, box-shadow 60ms;
-}
-.btn:hover {
-  background-color: #fff4e8;
+  box-shadow:
+    inset -1px -1px var(--dark),
+    inset 1px 1px var(--highlight),
+    inset -2px -2px var(--shadow),
+    inset 2px 2px var(--light);
 }
 .btn:active,
+.btn[aria-pressed="true"],
 .btn[aria-expanded="true"] {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
+  box-shadow:
+    inset -1px -1px var(--highlight),
+    inset 1px 1px var(--dark),
+    inset -2px -2px var(--light),
+    inset 2px 2px var(--shadow);
 }
 .btn[aria-pressed="true"] {
-  background-color: var(--yellow);
+  background-image: repeating-conic-gradient(var(--face) 0 25%, var(--highlight) 0 50%);
+  background-size: 2px 2px;
+  font-weight: 700;
 }
-/* The main call to action, e.g. a project's live app: folder-icon yellow. */
-.btn-primary {
-  background-color: var(--yellow);
-}
-.btn-primary:hover {
-  background-color: #ffc94a;
+.btn:active > *,
+.btn[aria-expanded="true"] > * {
+  transform: translate(1px, 1px);
 }
 .btn:disabled {
   cursor: var(--cursor-arrow);
-  color: #b8998a;
-  transform: none;
-  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--shadow);
+  text-shadow: 1px 1px var(--highlight);
 }
 
-/* Title-bar buttons (minimize / maximize / close): bare glyphs on the orange bar */
+/* The main call to action (a project's live app, Play): the default button,
+   with the extra black ring Windows drew around it. */
+.btn-primary {
+  box-shadow:
+    0 0 0 1px var(--dark),
+    inset -1px -1px var(--dark),
+    inset 1px 1px var(--highlight),
+    inset -2px -2px var(--shadow),
+    inset 2px 2px var(--light);
+  font-weight: 700;
+}
+.btn-primary:active {
+  box-shadow:
+    0 0 0 1px var(--dark),
+    inset -1px -1px var(--highlight),
+    inset 1px 1px var(--dark),
+    inset -2px -2px var(--light),
+    inset 2px 2px var(--shadow);
+}
+
+/* Title-bar buttons (minimize / maximize / close) */
 .tbtn {
-  width: 24px;
-  height: 22px;
+  width: 20px;
+  height: 18px;
   min-width: 0;
   min-height: 0;
   padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 5px;
-  box-shadow: none;
-}
-.tbtn:hover {
-  background: rgb(30 14 10 / 0.12);
-}
-.tbtn:active {
-  transform: none;
-  box-shadow: none;
-  background: rgb(30 14 10 / 0.22);
 }
 
 /* ---- Windows ---- */
@@ -179,39 +179,29 @@ body {
   position: absolute;
   display: flex;
   flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-  border-radius: 12px;
-  box-shadow: 5px 5px 0 var(--ink);
-}
-.win > :not(.titlebar) {
-  margin: 6px;
+  padding: 3px;
 }
 .titlebar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 30px;
+  gap: 4px;
+  height: 24px;
   flex-shrink: 0;
-  padding: 0 6px 0 10px;
-  color: var(--ink);
-  font-family: var(--font-mono);
+  padding: 0 2px 0 4px;
+  color: #fff;
   font-weight: 700;
-  background: var(--face-2);
-  border-bottom: 2px solid var(--ink);
+  background: linear-gradient(90deg, var(--title-off), var(--title-off-2));
   user-select: none;
   touch-action: none;
 }
 .win[data-active="true"] .titlebar {
-  background: var(--orange);
+  background: linear-gradient(90deg, var(--title), var(--title-2));
 }
 .win[data-max="true"] {
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
   transform: none !important;
-  border-radius: 0;
-  box-shadow: none;
 }
 
 /* Phones: every window fills the desktop. */
@@ -221,8 +211,6 @@ body {
     width: 100% !important;
     height: 100% !important;
     transform: none !important;
-    border-radius: 0;
-    box-shadow: none;
   }
 }
 
@@ -233,25 +221,16 @@ body {
   align-items: center;
   gap: 4px;
   width: 84px;
-  padding: 5px 2px;
-  border-radius: 10px;
+  padding: 4px 2px;
   text-decoration: none;
   cursor: var(--cursor-hand);
-}
-.icon:hover {
-  background: rgb(255 255 255 / 0.18);
 }
 .icon:focus-visible {
   outline: none;
 }
 .icon-label {
-  padding: 1px 4px;
-  border-radius: 5px;
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: -0.2px;
+  padding: 1px 3px;
+  color: #fff;
   text-align: center;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -260,10 +239,14 @@ body {
 .icon:focus-visible .icon-label {
   background: var(--select);
   color: #fff;
+  outline: 1px dotted #ffff7f;
 }
 .icon[data-selected="true"] svg,
 .icon[data-selected="true"] img {
-  filter: brightness(0.85);
+  filter: brightness(0.55) sepia(1) hue-rotate(190deg) saturate(5);
+}
+.folder-view .icon-label {
+  color: #000;
 }
 
 /* ---- Menus (Start menu) ---- */
@@ -273,10 +256,7 @@ body {
   align-items: center;
   gap: 10px;
   padding: 5px 18px 5px 6px;
-  border-radius: 6px;
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  color: #000;
   text-align: left;
   text-decoration: none;
   cursor: var(--cursor-hand);
@@ -290,8 +270,8 @@ body {
 
 /* Placeholder pattern for images that aren't in yet */
 .hatch {
-  background-color: #f7dcc4;
-  background-image: repeating-linear-gradient(-45deg, transparent 0 8px, #e8bfa0 8px 10px);
+  background-color: #d4d0c8;
+  background-image: repeating-linear-gradient(-45deg, transparent 0 8px, #b9b5ad 8px 9px);
 }
 
 /* Readable body text inside documents */
@@ -300,23 +280,26 @@ body {
   line-height: 1.55;
 }
 
-/* Scrollbars to match: white rounded thumb with a dark outline */
+/* Scrollbars in the period style */
 .scroll {
   overflow: auto;
   overscroll-behavior: contain;
 }
 .scroll::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 .scroll::-webkit-scrollbar-track {
-  background: #fbe7d6;
-  border-left: 2px solid var(--ink);
+  background-image: repeating-conic-gradient(var(--face) 0 25%, var(--highlight) 0 50%);
+  background-size: 2px 2px;
 }
 .scroll::-webkit-scrollbar-thumb {
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 7px;
+  background: var(--face);
+  box-shadow:
+    inset -1px -1px var(--dark),
+    inset 1px 1px var(--light),
+    inset -2px -2px var(--shadow),
+    inset 2px 2px var(--highlight);
 }
 .scroll::-webkit-scrollbar-corner {
   background: var(--face);

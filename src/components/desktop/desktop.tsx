@@ -481,10 +481,10 @@ function StartMenu({ open }: { open: (id: string) => void }) {
     <div
       ref={menu}
       id="start-menu"
-      className="raised absolute bottom-2 left-2 z-[10000] flex gap-1 p-1"
+      className="raised absolute bottom-0 left-0 z-[10000] flex p-[3px]"
     >
-      <div className="flex w-8 items-end rounded-md border-2 border-ink bg-titlebar pb-2">
-        <span className="rotate-180 font-mono text-lg font-bold whitespace-nowrap text-ink [writing-mode:vertical-rl]">
+      <div className="flex w-7 items-end bg-gradient-to-t from-title to-[#1084d0] pb-2">
+        <span className="rotate-180 text-lg font-bold whitespace-nowrap text-white [writing-mode:vertical-rl]">
           Ramone <span className="font-normal">Henry</span>
         </span>
       </div>
@@ -492,13 +492,13 @@ function StartMenu({ open }: { open: (id: string) => void }) {
         {projects.map((p) => item(PROJECT + p.slug, "folder", p.title))}
         <li
           role="separator"
-          className="mx-1 my-1 border-t-2 border-dashed border-bevel"
+          className="mx-1 my-1 border-t border-bevel border-b border-b-white"
         />
         {item("about", "computer", "About Me")}
         {item("design", "paint", "Design background")}
         <li
           role="separator"
-          className="mx-1 my-1 border-t-2 border-dashed border-bevel"
+          className="mx-1 my-1 border-t border-bevel border-b border-b-white"
         />
         {link(profile.resume, "resume", "Résumé (PDF)")}
         {link(profile.links.github, "terminal", "GitHub")}
@@ -522,10 +522,10 @@ function Taskbar({
   onTask: (id: string) => void;
 }) {
   return (
-    <footer className="relative z-[10001] flex h-[42px] shrink-0 items-center gap-2 border-t-2 border-ink bg-face px-2">
+    <footer className="raised relative z-[10001] flex h-[34px] shrink-0 items-center gap-1 px-1 shadow-[inset_0_1px_#dfdfdf,inset_0_2px_#fff]">
       <button
         type="button"
-        className="btn min-w-0 bg-titlebar px-2 hover:bg-[#ff8c1a]"
+        className="btn min-w-0 px-1.5 font-bold"
         aria-expanded={startOpen}
         aria-controls="start-menu"
         onClick={onStart}
@@ -534,7 +534,7 @@ function Taskbar({
         <span>Start</span>
       </button>
       <span
-        className="h-6 border-l-2 border-dashed border-bevel"
+        className="mx-0.5 h-6 border-l border-bevel border-r border-r-white"
         aria-hidden
       />
       <ul

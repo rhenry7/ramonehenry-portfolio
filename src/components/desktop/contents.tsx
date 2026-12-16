@@ -7,6 +7,18 @@ import { Carousel } from "./carousel";
 import { Icon } from "./icons";
 import { IconButton } from "./icon-button";
 
+/** Material Symbols "chevron-forward-rounded": marks a link that opens in a new tab. */
+function Chevron() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" className="-mr-1 shrink-0">
+      <path
+        fill="currentColor"
+        d="M12.6 12L8.7 8.1q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.6 4.6q.15.15.213.325t.062.375t-.062.375t-.213.325l-4.6 4.6q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7z"
+      />
+    </svg>
+  );
+}
+
 /** Two columns: scrollable text on the left, image carousel on the right. Stacked on phones. */
 function TwoColumn({ text, images }: { text: ReactNode; images: ReactNode | null }) {
   // No images: the text takes the whole window.
@@ -68,7 +80,8 @@ export function ProjectWindow({ project }: { project: Project }) {
                   target="_blank"
                   rel="noopener"
                 >
-                  <span>{l.label} ↗</span>
+                  <span>{l.label}</span>
+                  <Chevron />
                 </a>
               ))}
             </p>
@@ -185,7 +198,8 @@ export function BinItemWindow({ item }: { item: BinItem }) {
             </a>
             {item.code && (
               <a className="btn" href={item.code.href} target="_blank" rel="noopener">
-                <span>{item.code.label} ↗</span>
+                <span>{item.code.label}</span>
+                <Chevron />
               </a>
             )}
           </p>
