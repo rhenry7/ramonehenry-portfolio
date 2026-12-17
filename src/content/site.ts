@@ -60,6 +60,25 @@ export const profile = {
   firstName: "Ramone",
   intro:
     "I’m a software engineer with 6+ years of shipping production code and 6 years of UX/UI design experience. I work across frontend, full-stack, and mobile (React, TypeScript, Flutter, Dart) and specialize in turning designs into polished products, increasingly with AI and agentic engineering. Let’s get in touch!",
+  /** "How I work" in the Welcome window. Every item is backed by the résumé. */
+  skills: [
+    "Frontend and cross-platform apps",
+    "Design systems",
+    "Prototyping",
+    "UI/UX and visual design",
+    "AI features with RAG and embeddings",
+    "Performance tuning",
+    "Testing and TDD",
+  ],
+  tools: [
+    "React · Next.js · TypeScript",
+    "Flutter · Dart",
+    "React Native · Expo",
+    "Figma · Illustrator",
+    "Claude Code · Cursor",
+    "Jest · Storybook",
+    "Firebase · Kafka",
+  ],
   links: {
     github: "https://github.com/rhenry7",
     linkedin: "https://www.linkedin.com/in/ramone-henry-28360a133/",
@@ -73,7 +92,7 @@ export const projects: Project[] = [
     title: "BMO The Robot: 3D Printed Robot Assistant",
     kicker: "Side project · Hardware, 3D printing, and software",
     summary:
-      "A 3D-printed desk robot that shows the time, live NYC train and bus arrivals, weather, and sports scores, and answers “Hey BMO” questions out loud, including quick facts looked up over the network. Building it took hardware, 3D design, embedded Linux, speech, and UI work, and a lot of problem solving along the way.",
+      "A 3D-printed robot with an offline voice assistant that runs on a Raspberry Pi. It uses AI models on the Pi to hear and speak: neural speech recognition and a neural voice, with no cloud needed. A rule-based intent engine picks the answer, and an optional LLM takes open-ended questions. Its screen shows the time, live NYC train and bus arrivals, weather, and sports scores.",
     year: "Nov 2026 – Present",
     role: "Solo — hardware, 3D printing, and software",
     stack: [
@@ -498,6 +517,7 @@ export const designWork: Img[] = [
   { src: "/images/design-09-mecha.webp", alt: "A Mondrian-style mecha robot in red, yellow, and blue, standing with a shield", label: "Illustration: Mondrian bots", ratio: 2800 / 1857 },
   { src: "/images/design-10.jpg", alt: "Four Mondrian-style robots drawn in blue outlines", label: "Illustration: Mondrian bots", ratio: 1.2422 },
   { src: "/images/design-11.jpg", alt: "Queen of Clubs and Queen of Spades playing cards with illustrated characters", label: "Illustration: playing cards", ratio: 1.2676 },
+  { src: "/images/design-11-african-cards.gif", alt: "Animated playing card: a mirrored face card of a bearded man in a striped hat, his robe in red, green, yellow, and black", label: "Illustration: playing cards, animated", ratio: 400 / 720 },
   { src: "/images/design-12-logos-full.jpg", alt: "Nine logo designs in white on black, including Little Barn, FitKit, What’s Up, Cynthia?, and Female Founders Institute", label: "Logo design", ratio: 2000 / 1383 },
 ];
 
@@ -516,6 +536,22 @@ export const projectImages = (p: Project): Img[] => {
 };
 
 /** Smaller games and experiments, kept in the desktop's Recycle Bin. */
+/**
+ * The Art folder in Misc: one slider, like Design. To add a piece, put the file
+ * in public/images/art/ and add a line here, e.g.
+ * { src: "/images/art/fox.jpg", alt: "Ink drawing of a fox", label: "Fox", ratio: 3 / 4 },
+ * `ratio` is width / height, so the piece shows whole.
+ */
+export const artWork: Img[] = [
+  { src: "/images/art/angry-call-about-a-dog.jpg", alt: "Painting of a snarling dog's head growing out of a red telephone handset, on a pink background", label: "Angry Call About a Dog", ratio: 1024 / 656 },
+  { src: "/images/art/elephant-coffee.jpg", alt: "Painting of a grey elephant curled into a ball, reading a newspaper called Peanut, balanced on a coffee cup against a blue sky", label: "Elephant Coffee", ratio: 899 / 1024 },
+  { src: "/images/art/frankensteins-monster.jpg", alt: "Painting of a startled white-haired man with a mustache, mouth open, as a green monster's hand reaches up from below, on dark blue", label: "Frankenstein’s Monster", ratio: 1200 / 1199 },
+  { src: "/images/art/stoned.jpg", alt: "Painting of a hand resting among smooth grey and red river stones", label: "Stoned", ratio: 753 / 1024 },
+  { src: "/images/art/ice-king.jpg", alt: "Painting of a blue-faced old man with blank white eyes, a long white beard and a gold crown set with red jewels", label: "Ice King", ratio: 2060 / 2346 },
+  { src: "/images/art/rotten-banana-plastic-apple.jpg", alt: "Still life painting of a browning banana peel beside a shiny red apple on a pale table", label: "Rotten Banana with Plastic Apple", ratio: 750 / 642 },
+  { src: "/images/art/adrift-detail.jpg", alt: "Detail of a painting: a face with tired, red-rimmed eyes, sunk to the nose in blue water", label: "Adrift (detail)", ratio: 1240 / 1087 },
+];
+
 export type BinItem = {
   slug: string;
   title: string;

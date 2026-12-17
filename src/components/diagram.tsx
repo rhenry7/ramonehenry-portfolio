@@ -9,19 +9,41 @@ type DiagramDef = {
   loop?: string;
   /** A Mermaid flowchart to draw instead of the step list (the steps stay as screen-reader text). */
   chart?: string;
+  /** Which markings the chart's caption explains. */
+  legend?: ("ai" | "net" | "loop")[];
 };
 
 const diagrams: Record<NonNullable<Section["diagram"]>, DiagramDef> = {
   "music-pipeline": {
     caption: "For You recommendation pipeline",
     steps: [
-      { title: "Signals", detail: "Reviews, ratings, clicks, searches" },
-      { title: "Taste vector", detail: "OpenAI embeddings of review text", tone: "ai" },
-      { title: "Local scoring", detail: "Genre, artist, album, rating, recency" },
-      { title: "LLM rerank", detail: "GPT-4o mini + user's own reviews", tone: "ai" },
+      { title: "Signals", detail: "Reviews and ratings, plus clicks, dismissals, searches and views" },
+      { title: "Taste vector", detail: "Review text embedded with text-embedding-3-large, weighted by rating", tone: "ai" },
+      { title: "Stage 1, local scoring", detail: "Genre 40%, artist 25%, community rating 15%, album 10%, recency 10%" },
+      { title: "Stage 2, shortlist", detail: "Drop disliked genres, keep the top scores" },
+      { title: "Stage 3, LLM rerank", detail: "GPT-4o mini, with the user's own reviews and taste profile as context", tone: "ai" },
       { title: "For You feed", detail: "Taste-specific picks" },
+      { title: "Outcome logged", detail: "Reviewed positively or negatively, clicked, or ignored" },
     ],
-    loop: "Outcomes (reviewed, clicked, ignored) recalibrate the scoring weights",
+    loop: "Outcomes recalibrate the local scoring weights",
+    legend: ["ai", "loop"],
+    chart: `flowchart TD
+  signals["<b>Signals</b><br/>reviews and ratings, plus clicks,<br/>dismissals, searches and views"]
+  taste["<b>Taste vector</b><br/>review text embedded with<br/>text-embedding-3-large,<br/>weighted by rating"]:::ai
+  score["<b>Stage 1: Local scoring</b><br/>genre 40% · artist 25% · rating 15%<br/>album 10% · recency 10%"]
+  shortlist["<b>Stage 2: Shortlist</b><br/>drop disliked genres,<br/>keep the top scores"]
+  rerank["<b>Stage 3: LLM rerank</b><br/>GPT-4o mini, with the<br/>user's own reviews as context"]:::ai
+  feed["<b>For You feed</b><br/>taste-specific picks"]
+  outcome["<b>Outcome logged</b><br/>reviewed +/−, clicked, ignored"]
+  signals --> taste
+  taste --> score
+  taste -- "taste profile" --> rerank
+  score --> shortlist
+  shortlist --> rerank
+  rerank --> feed
+  feed --> outcome
+  outcome -. "recalibrates the weights" .-> score
+  classDef ai stroke:#000080,stroke-width:2.5px`,
   },
   "rpg-chain": {
     caption: "Chapter loop",
@@ -61,6 +83,7 @@ const diagrams: Record<NonNullable<Section["diagram"]>, DiagramDef> = {
   lookup --> speak
   classDef ai stroke:#000080,stroke-width:2.5px
   classDef net stroke-dasharray:5 3`,
+    legend: ["ai", "net"],
   },
 };
 
@@ -84,14 +107,24 @@ export function Diagram({ name }: { name: NonNullable<Section["diagram"]> }) {
         />
         <figcaption className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-bevel pt-2 text-xs">
           <span>{d.caption}</span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 outline-2 outline-title" />
-            AI step
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-3.5 border border-dashed border-black" />
-            Needs the internet
-          </span>
+          {d.legend?.includes("ai") && (
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 outline-2 outline-title" />
+              AI step
+            </span>
+          )}
+          {d.legend?.includes("net") && (
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-3.5 border border-dashed border-black" />
+              Needs the internet
+            </span>
+          )}
+          {d.legend?.includes("loop") && (
+            <span className="flex items-center gap-1.5">
+              <span className="w-5 border-t-2 border-dashed border-black" />
+              Feedback
+            </span>
+          )}
         </figcaption>
       </figure>
     );

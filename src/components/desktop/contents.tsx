@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { designWork, profile, projectImages, recycleBin, type BinItem, type Project } from "@/content/site";
+import { artWork, designWork, profile, projectImages, recycleBin, type BinItem, type Project } from "@/content/site";
 import { Diagram } from "@/components/diagram";
 import { Carousel } from "./carousel";
 import { Icon } from "./icons";
@@ -121,6 +121,36 @@ export function DesignWindow() {
   );
 }
 
+/** The Art folder in Misc: a slider of artwork, or a note while it's empty. */
+export function ArtWindow() {
+  if (!artWork.length) {
+    return (
+      <div className="field flex h-full items-center justify-center p-3 text-[13px]">
+        Nothing here yet.
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-full min-h-0 flex-col p-1">
+      <Carousel images={artWork} title="Art" sizes="(min-width: 768px) 1000px, 100vw" quality={90} />
+    </div>
+  );
+}
+
+/** A labeled list: the title sits above an etched frame. */
+function GroupBox({ label, items }: { label: string; items: string[] }) {
+  return (
+    <section>
+      <h3 className="mb-1 text-xs font-bold">{label}</h3>
+      <ul className="border border-bevel px-3 py-1.5 text-[13px] leading-[1.7] shadow-[1px_1px_#fff,inset_1px_1px_#fff]">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function AboutWindow() {
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-3">
@@ -134,6 +164,10 @@ export function AboutWindow() {
             Hey, I’m <span className="text-title">{profile.firstName}</span>!
           </h2>
           <p className="mt-3">{profile.intro}</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <GroupBox label="Skills" items={profile.skills} />
+            <GroupBox label="Tools" items={profile.tools} />
+          </div>
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap justify-end gap-2">
@@ -153,10 +187,21 @@ export function RecycleBinWindow({ open }: { open: (id: string) => void }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ul className="field scroll folder-view flex min-h-0 flex-1 flex-wrap content-start gap-2 p-3" aria-label="Misc">
+        <li>
+          <IconButton
+            icon="folder"
+            label="Art"
+            selected={false}
+            onSelect={() => {}}
+            onOpen={() => open("art")}
+            openOnClick
+            wide
+          />
+        </li>
         {recycleBin.map((b) => (
           <li key={b.slug}>
             <IconButton
-              icon="app"
+              icon="joystick"
               label={b.title}
               hint={`${b.title} — ${b.kicker}`}
               selected={false}

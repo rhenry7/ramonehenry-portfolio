@@ -13,7 +13,7 @@ import { IconButton } from "./icon-button";
 import { GRID, useIconDrag } from "./use-icon-drag";
 import { PEEK_WIDTH, Peek } from "./peek";
 import { Window, type Placement } from "./window";
-import { AboutWindow, BinItemWindow, DesignWindow, ProjectWindow, RecycleBinWindow } from "./contents";
+import { AboutWindow, ArtWindow, BinItemWindow, DesignWindow, ProjectWindow, RecycleBinWindow } from "./contents";
 
 type WinState = {
   id: string;
@@ -56,7 +56,7 @@ function windowDef(id: string): WinDef | null {
     if (!item) return null;
     return {
       title: item.title,
-      icon: "app",
+      icon: "joystick",
       width: 1100,
       height: 720,
       placement: "center",
@@ -77,12 +77,25 @@ function windowDef(id: string): WinDef | null {
       return {
         title: "Welcome",
         icon: "computer",
-        width: 560,
-        height: 279,
-        // Just right of the icon column, so it never covers it. On short
-        // screens the column wraps into two; globals.css moves it over then.
-        placement: { left: `var(--welcome-left, ${GRID.pad + GRID.cellW + 24}px)`, top: "16px" },
+        width: 600,
+        height: 460,
+        // Centered on the screen, both ways. On
+        // narrow screens it stops just right of the icon column so it never
+        // covers it (globals.css moves that edge over when the column wraps).
+        placement: {
+          left: `max(var(--welcome-left, ${GRID.pad + GRID.cellW + 24}px), calc(50% - 300px))`,
+          top: "calc(50% - 230px)",
+        },
         render: () => <AboutWindow />,
+      };
+    case "art":
+      return {
+        title: "Art",
+        icon: "folder-open",
+        width: 1000,
+        height: 880,
+        placement: "center",
+        render: () => <ArtWindow />,
       };
     case "design":
       return {

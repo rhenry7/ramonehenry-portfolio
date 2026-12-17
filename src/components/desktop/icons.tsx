@@ -13,6 +13,7 @@ export type IconName =
   | "paint"
   | "recycle"
   | "app"
+  | "joystick"
   | "terminal"
   | "logo";
 
@@ -79,6 +80,35 @@ const paths: Partial<Record<IconName, React.ReactNode>> = {
       <path fill="#000" d="M5 14h27l-4 15H2z" />
       <path fill="#ffe36b" d="M6 15h25l-4 13H3z" />
       <path fill="#fff6c4" d="M6 15h25v1H6z" />
+    </>
+  ),
+  joystick: (
+    <>
+      {/* ball */}
+      <path fill="#000" d="M11 2h6v1h1v1h1v5h-1v1h-1v1h-6v-1h-1V9H9V4h1V3h1z" />
+      <path fill="#d13b2e" d="M11 3h6v1h1v5h-1v1h-6V9h-1V4h1z" />
+      <path fill="#ff9b8f" d="M12 4h2v1h-2zM11 5h1v2h-1z" />
+      <path fill="#8b1a12" d="M17 6h1v3h-1zM12 9h5v1h-5z" />
+      {/* stick */}
+      <path fill="#000" d="M12 11h4v7h-4z" />
+      <path fill="#808080" d="M13 11h2v7h-2z" />
+      <path fill="#dfdfdf" d="M13 11h1v7h-1z" />
+      {/* base: light top, dark front */}
+      <path fill="#000" d="M4 16h24v1h1v11h-1v1H4v-1H3V17h1z" />
+      <path fill="#c0c0c0" d="M4 17h24v6H4z" />
+      <path fill="#fff" d="M4 17h24v1H4zM4 17h1v6H4z" />
+      <path fill="#404040" d="M4 23h24v1H4z" />
+      <path fill="#808080" d="M4 24h24v4H4z" />
+      {/* collar around the stick */}
+      <path fill="#000" d="M9 17h10v4H9z" />
+      <path fill="#606060" d="M10 18h8v2h-8z" />
+      <path fill="#404040" d="M12 18h4v1h-4z" />
+      {/* fire button */}
+      <path fill="#000" d="M21 18h5v4h-5z" />
+      <path fill="#d13b2e" d="M22 19h3v2h-3z" />
+      <path fill="#ff9b8f" d="M22 19h1v1h-1z" />
+      {/* power light */}
+      <path fill="#2f9e44" d="M6 25h2v2H6z" />
     </>
   ),
   computer: (
