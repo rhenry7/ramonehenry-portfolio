@@ -90,7 +90,7 @@ function windowDef(id: string): WinDef | null {
       };
     case "art":
       return {
-        title: "Art",
+        title: "Paintings",
         icon: "folder-open",
         width: 1000,
         height: 880,
@@ -99,7 +99,7 @@ function windowDef(id: string): WinDef | null {
       };
     case "design":
       return {
-        title: "Design background",
+        title: "Digital Illustration",
         icon: "paint",
         width: 1000,
         height: 880,
@@ -126,7 +126,7 @@ const projectItem = (p: (typeof projects)[number]): DesktopItem => ({
 });
 
 /** Order down the left column. Projects missing here go at the end. */
-const PROJECT_ORDER = ["ai-dungeons-and-dragons", "ai-music-recs", "shleepy", "fatfowl", "bmo-assistant"];
+const PROJECT_ORDER = ["ai-music-recs", "shleepy", "ai-dungeons-and-dragons"];
 const rank = (slug: string) => {
   const i = PROJECT_ORDER.indexOf(slug);
   return i === -1 ? PROJECT_ORDER.length : i;
@@ -145,9 +145,7 @@ const iconGroups: { label: string; items: DesktopItem[]; place: string }[] = [
     label: "About and projects",
     items: [
       { id: "about", icon: "computer", label: "About Me" },
-      { id: "resume", icon: "resume", label: "Résumé.pdf", href: profile.resume },
-      { id: "design", icon: "paint", label: "Design" },
-      ...[...projects].sort((a, b) => rank(a.slug) - rank(b.slug)).map(projectItem),
+      ...projects.filter((p) => !p.misc).sort((a, b) => rank(a.slug) - rank(b.slug)).map(projectItem),
     ],
     place: "md:absolute md:left-[14px] md:top-[14px] md:bottom-[4px] md:flex-wrap md:content-start md:gap-x-[16px]",
   },
@@ -508,12 +506,11 @@ function StartMenu({ open }: { open: (id: string) => void }) {
           className="mx-1 my-1 border-t border-bevel border-b border-b-white"
         />
         {item("about", "computer", "About Me")}
-        {item("design", "paint", "Design background")}
+        {item("design", "paint", "Digital Illustration")}
         <li
           role="separator"
           className="mx-1 my-1 border-t border-bevel border-b border-b-white"
         />
-        {link(profile.resume, "resume", "Résumé (PDF)")}
         {link(profile.links.github, "terminal", "GitHub")}
         {link(profile.links.linkedin, "globe", "LinkedIn")}
       </ul>

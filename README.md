@@ -17,9 +17,9 @@ If a build stops with a Next.js security notice, upgrade Next.js (`npm install n
 
 - **Desktop** (`src/components/desktop/desktop.tsx`): icons, windows, taskbar, Start menu and the right-click "Arrange Icons" menu.
   - Each project gets a folder icon.
-  - The Design icon opens the design gallery.
+  - Digital Illustration and Paintings are image galleries inside the Misc folder.
   - The **Recycle Bin** holds smaller games.
-  - GitHub, LinkedIn and Résumé.pdf open in a new tab.
+  - GitHub and LinkedIn open in a new tab.
 - **Icon layout:** `DEFAULT_LAYOUT` in `desktop.tsx` sets where icons sit on first visit (768 px and wider). Positions are fractions of the screen, `[across, down]` from 0 to 1, so the layout keeps its shape on any screen size. Phones get a simple column.
   - Visitors can drag icons. Their layout is saved in their own browser (`src/components/desktop/use-icon-drag.ts`).
   - Right-click the desktop → Arrange Icons returns to the default layout.
@@ -34,11 +34,11 @@ If a build stops with a Next.js security notice, upgrade Next.js (`npm install n
 
 All text, links and images live in **`src/content/site.ts`**:
 
-- **`profile`:** name, title, intro, links, résumé path.
+- **`profile`:** name, title, intro, links.
 - **`projects`:** the desktop folders. Each has text sections, optional diagrams (`src/components/diagram.tsx`) and images.
   - Each project's address is `/work/<slug>`, so keep a slug unchanged once the link is shared.
   - The image viewer shows `gallery` if it's set, otherwise `cover` plus any section images. Images without a `src` are skipped.
-- **`designWork`:** images in the Design window, in order.
+- **`designWork`:** images in the Digital Illustration window, in order.
 - **`recycleBin`:** the Recycle Bin games. Each has a description, a Play button link, an optional code link and one screenshot.
 - **`experience`, `skills`:** kept for reference; not shown on the site right now.
 
@@ -53,7 +53,7 @@ All text, links and images live in **`src/content/site.ts`**:
 
 ### Résumé
 
-Replace `public/Ramone_Henry_Resume.pdf` with an updated PDF using the same filename.
+Replace `public/Ramone_Henry_Resume.pdf` with an updated PDF using the same filename. The site doesn’t link to it; share `/Ramone_Henry_Resume.pdf` directly.
 
 ## Deploy (Vercel) and connect the domain
 

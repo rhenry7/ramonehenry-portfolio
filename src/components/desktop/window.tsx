@@ -70,9 +70,9 @@ export function Window({
     : placement === "center"
       ? {
           ...size,
-          left: "50%",
-          top: "50%",
-          transform: `translate(calc(-50% + ${offset}px), calc(-50% + ${offset}px))`,
+          // Centered plus the stagger, but never past the desktop's edges.
+          left: `max(8px, min(calc(50% - ${width / 2 - offset}px), calc(100% - ${width}px - 8px)))`,
+          top: `max(8px, min(calc(50% - ${height / 2 - offset}px), calc(100% - ${height}px - 8px)))`,
           zIndex: z,
         }
       : {

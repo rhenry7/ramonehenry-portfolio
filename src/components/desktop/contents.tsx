@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { artWork, designWork, profile, projectImages, recycleBin, type BinItem, type Project } from "@/content/site";
+import { artWork, designWork, profile, projectImages, projects, recycleBin, type BinItem, type Project } from "@/content/site";
 import { Diagram } from "@/components/diagram";
 import { Carousel } from "./carousel";
 import { Icon } from "./icons";
@@ -116,12 +116,12 @@ export function DesignWindow() {
   return (
     <div className="flex h-full min-h-0 flex-col p-1">
       {/* The slides fill the whole window, and flat artwork needs a light touch. */}
-      <Carousel images={designWork} title="Design background" sizes="(min-width: 768px) 1000px, 100vw" quality={90} />
+      <Carousel images={designWork} title="Digital Illustration" sizes="(min-width: 768px) 1000px, 100vw" quality={90} />
     </div>
   );
 }
 
-/** The Art folder in Misc: a slider of artwork, or a note while it's empty. */
+/** The Paintings folder in Misc: a slider of artwork, or a note while it's empty. */
 export function ArtWindow() {
   if (!artWork.length) {
     return (
@@ -132,7 +132,7 @@ export function ArtWindow() {
   }
   return (
     <div className="flex h-full min-h-0 flex-col p-1">
-      <Carousel images={artWork} title="Art" sizes="(min-width: 768px) 1000px, 100vw" quality={90} />
+      <Carousel images={artWork} title="Paintings" sizes="(min-width: 768px) 1000px, 100vw" quality={90} />
     </div>
   );
 }
@@ -171,18 +171,15 @@ export function AboutWindow() {
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap justify-end gap-2">
-        <a className="btn" href={profile.resume} target="_blank" rel="noopener">
-          <span>Résumé</span>
-        </a>
         <a className="btn" href={`mailto:${profile.email}`}>
-          <span>Email me</span>
+          <span>Contact</span>
         </a>
       </div>
     </div>
   );
 }
 
-/** The Recycle Bin: a folder of smaller games. One click opens a game's window. */
+/** The Misc folder: paintings, digital illustration, projects marked `misc`, and smaller games. One click opens a window. */
 export function RecycleBinWindow({ open }: { open: (id: string) => void }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -190,7 +187,7 @@ export function RecycleBinWindow({ open }: { open: (id: string) => void }) {
         <li>
           <IconButton
             icon="folder"
-            label="Art"
+            label="Paintings"
             selected={false}
             onSelect={() => {}}
             onOpen={() => open("art")}
@@ -198,6 +195,31 @@ export function RecycleBinWindow({ open }: { open: (id: string) => void }) {
             wide
           />
         </li>
+        <li>
+          <IconButton
+            icon="paint"
+            label="Digital Illustration"
+            selected={false}
+            onSelect={() => {}}
+            onOpen={() => open("design")}
+            openOnClick
+            wide
+          />
+        </li>
+        {projects.filter((p) => p.misc).map((p) => (
+          <li key={p.slug}>
+            <IconButton
+              icon="folder"
+              label={p.title}
+              hint={`${p.title} — ${p.kicker}`}
+              selected={false}
+              onSelect={() => {}}
+              onOpen={() => open(`project:${p.slug}`)}
+              openOnClick
+              wide
+            />
+          </li>
+        ))}
         {recycleBin.map((b) => (
           <li key={b.slug}>
             <IconButton

@@ -47,6 +47,8 @@ export type Project = {
   gallery?: Img[];
   /** A few short tags shown as chips in the desktop hover preview, most relevant first. */
   tags?: string[];
+  /** Set to true to keep the project in the Misc folder instead of on the desktop. */
+  misc?: boolean;
 };
 
 export const profile = {
@@ -55,7 +57,6 @@ export const profile = {
   location: "New York, NY",
   email: "ramoneh94@gmail.com",
   siteUrl: "https://www.ramonehenry.work",
-  resume: "/Ramone_Henry_Resume.pdf",
   headline: "Frontend engineer building React, Flutter, and AI-powered products.",
   firstName: "Ramone",
   intro:
@@ -88,6 +89,7 @@ export const profile = {
 export const projects: Project[] = [
   {
     slug: "bmo-assistant",
+    misc: true,
     tags: ["Hardware", "3D Printing", "Voice UI", "Python"],
     title: "BMO The Robot: 3D Printed Robot Assistant",
     kicker: "Side project · Hardware, 3D printing, and software",
@@ -315,6 +317,7 @@ export const projects: Project[] = [
   },
   {
     slug: "fatfowl",
+    misc: true,
     tags: ["Illustration", "Animation", "Game Design", "Godot"],
     title: "2D Game Development",
     kicker: "Side project · Godot game",
@@ -502,7 +505,7 @@ export const skills: { group: string; items: string[] }[] = [
 ];
 
 /**
- * Design Background slider — one carousel, every slide shown at its own true
+ * Digital Illustration slider (in Misc) — one carousel, every slide shown at its own true
  * aspect ratio (not cropped to a shared ratio) so each piece displays in full.
  */
 export const designWork: Img[] = [
@@ -537,7 +540,7 @@ export const projectImages = (p: Project): Img[] => {
 
 /** Smaller games and experiments, kept in the desktop's Recycle Bin. */
 /**
- * The Art folder in Misc: one slider, like Design. To add a piece, put the file
+ * The Paintings folder in Misc: one slider, like Digital Illustration. To add a piece, put the file
  * in public/images/art/ and add a line here, e.g.
  * { src: "/images/art/fox.jpg", alt: "Ink drawing of a fox", label: "Fox", ratio: 3 / 4 },
  * `ratio` is width / height, so the piece shows whole.
