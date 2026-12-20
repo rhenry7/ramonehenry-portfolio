@@ -32,7 +32,7 @@ function TwoColumn({ text, images }: { text: ReactNode; images: ReactNode | null
   return (
     <div className="flex h-full min-h-0 flex-col gap-2 overflow-auto p-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.43fr)] md:overflow-hidden">
       <div className="shrink-0 md:order-2 md:min-h-0">{images}</div>
-      <div className="field scroll doc px-5 py-4 md:order-1 md:min-h-0 max-md:overflow-visible">{text}</div>
+      <div className="field scroll doc px-5 py-4 md:order-1 md:min-h-0 max-md:grow max-md:overflow-visible">{text}</div>
     </div>
   );
 }
@@ -116,7 +116,7 @@ export function DesignWindow() {
   return (
     <div className="flex h-full min-h-0 flex-col p-1">
       {/* The slides fill the whole window, and flat artwork needs a light touch. */}
-      <Carousel images={designWork} title="Digital Illustration" sizes="(min-width: 768px) 1000px, 100vw" quality={90} />
+      <Carousel images={designWork} title="Digital Illustration" sizes="(min-width: 768px) 1000px, 100vw" quality={90} fillHeight />
     </div>
   );
 }
@@ -132,7 +132,7 @@ export function ArtWindow() {
   }
   return (
     <div className="flex h-full min-h-0 flex-col p-1">
-      <Carousel images={artWork} title="Paintings" sizes="(min-width: 768px) 1000px, 100vw" quality={90} />
+      <Carousel images={artWork} title="Paintings" sizes="(min-width: 768px) 1000px, 100vw" quality={90} fillHeight />
     </div>
   );
 }

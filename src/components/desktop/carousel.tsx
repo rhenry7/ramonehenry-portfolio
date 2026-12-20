@@ -14,6 +14,7 @@ export function Carousel({
   title,
   sizes = "(min-width: 768px) 50vw, 100vw",
   quality,
+  fillHeight = false,
 }: {
   images: Img[];
   title: string;
@@ -21,6 +22,8 @@ export function Carousel({
   sizes?: string;
   /** Compression quality; must be listed in `images.qualities` in next.config.ts. */
   quality?: number;
+  /** On phones, fill the window instead of keeping a 4:3 frame. For windows with nothing below the images. */
+  fillHeight?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const startX = useRef<number | null>(null);
@@ -40,7 +43,7 @@ export function Carousel({
       aria-label={`${title} images`}
     >
       <div
-        className={`sunken relative aspect-[4/3] p-[2px] bg-white outline-none md:aspect-auto md:min-h-[220px] md:flex-1`}
+        className={`sunken relative p-[2px] bg-white outline-none md:min-h-[220px] md:flex-1 ${fillHeight ? "min-h-0 flex-1" : "aspect-[4/3] md:aspect-auto"}`}
         tabIndex={many ? 0 : -1}
         aria-label={many ? `Image ${index + 1} of ${count}: ${current.alt}. Use the arrow keys to change image.` : current.alt}
         onKeyDown={(e) => {
