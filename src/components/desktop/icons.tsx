@@ -37,7 +37,7 @@ export function Icon({ name, size = 32, ...rest }: Props) {
         height={size}
         draggable={false}
         className={rest.className}
-        style={{ width: size, height: size, objectFit: "contain", imageRendering: "pixelated" }}
+        style={{ width: `var(--icon-size, ${size}px)`, height: `var(--icon-size, ${size}px)`, objectFit: "contain", imageRendering: "pixelated" }}
       />
     );
   }
@@ -50,6 +50,7 @@ export function Icon({ name, size = 32, ...rest }: Props) {
       aria-hidden
       focusable="false"
       {...rest}
+      style={{ width: `var(--icon-size, ${size}px)`, height: `var(--icon-size, ${size}px)`, ...rest.style }}
     >
       {paths[name]}
     </svg>

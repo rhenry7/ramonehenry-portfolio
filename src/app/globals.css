@@ -212,6 +212,14 @@ body {
     height: 100% !important;
     transform: none !important;
   }
+  /* A short window (the welcome) is only as tall as its content, centered on the desktop. */
+  .win[data-fit]:not([data-max="true"]) {
+    inset: 50% 8px auto !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: calc(100% - 16px);
+    transform: translateY(-50%) !important;
+  }
 }
 
 /* ---- Desktop and folder icons ---- */
@@ -329,5 +337,110 @@ body {
 @media (min-width: 768px) and (max-height: 780px) {
   :root {
     --welcome-left: 270px;
+  }
+}
+
+/* ---- The 3D computer (large screens with a mouse) ---- */
+/* A soft studio backdrop: lighter where the computer sits, darker toward the edges. */
+.c64-room {
+  background: radial-gradient(ellipse 80% 75% at 50% 55%, #2b2d24 0%, #1d1e18 50%, #10110d 100%);
+}
+/* The page on the monitor: a black overscan border around the desktop, like a real CRT. */
+.crt {
+  position: relative;
+  background: #050505;
+}
+.crt-picture {
+  position: absolute;
+  inset: 3.2% 3.6%;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 24px rgba(90, 255, 230, 0.12);
+}
+/* Scanlines and a dark falloff toward the edges. Clicks pass through. */
+.crt-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 30000;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+}
+.c64-hud {
+  position: absolute;
+  bottom: 22px;
+  z-index: 2;
+  margin: 0;
+  color: rgba(226, 229, 215, 0.6);
+  font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.c64-hud-right {
+  right: 24px;
+  color: rgba(226, 229, 215, 0.45);
+}
+/* Growing off the monitor to fill the window: --imm runs 0 → 1 (set by the scene), so the picture's
+   margin, rounded corners and the tube's dark edges all fade out as it grows. */
+.crt {
+  --imm: 0;
+}
+.crt .crt-picture {
+  inset: calc(3.2% * (1 - var(--imm))) calc(3.6% * (1 - var(--imm)));
+  border-radius: calc(10px * (1 - var(--imm)));
+}
+/* Off the monitor and above the 3D view: show only the picture (the tube's black margin and
+   the glass effects stay inside it), opening out to the full rectangle as it grows. */
+.crt.is-lifted {
+  background: transparent;
+  clip-path: inset(calc(3.2% * (1 - var(--imm))) calc(3.6% * (1 - var(--imm))) round calc(10px * (1 - var(--imm))));
+}
+.crt-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.45) 100%);
+  opacity: calc(1 - var(--imm));
+}
+.c64-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #1d1e18;
+  color: #8f9383;
+  font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: opacity 0.5s;
+}
+.c64-loading.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The pixel grid that flashes over the picture during the "enhance" zoom. */
+.crt-pixels {
+  position: absolute;
+  inset: 3.2% 3.6%;
+  z-index: 29999;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 10px;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 1px, transparent 1px);
+}
+
+/* Desktop icons on larger screens: 30% bigger than the 37px icons in folders.
+   Outside any layer, so it wins over the icons' Tailwind width. */
+@media (min-width: 48rem) {
+  nav[aria-label="Desktop"] .icon {
+    --icon-size: 48px;
+    width: 130px;
+  }
+  nav[aria-label="Desktop"] .icon-label {
+    font-size: 17px;
   }
 }

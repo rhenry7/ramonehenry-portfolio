@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProject, projects } from "@/content/site";
-import { Desktop } from "@/components/desktop/desktop";
+import { Home } from "@/components/home";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -22,5 +22,5 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 export default async function ProjectPage({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
   if (!getProject(slug)) notFound();
-  return <Desktop initialProject={slug} />;
+  return <Home initialProject={slug} />;
 }

@@ -137,20 +137,6 @@ export function ArtWindow() {
   );
 }
 
-/** A labeled list: the title sits above an etched frame. */
-function GroupBox({ label, items }: { label: string; items: string[] }) {
-  return (
-    <section>
-      <h3 className="mb-1 text-xs font-bold">{label}</h3>
-      <ul className="border border-bevel px-3 py-1.5 text-[13px] leading-[1.7] shadow-[1px_1px_#fff,inset_1px_1px_#fff]">
-        {items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 export function AboutWindow() {
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-3">
@@ -164,10 +150,6 @@ export function AboutWindow() {
             Hey, I’m <span className="text-title">{profile.firstName}</span>!
           </h2>
           <p className="mt-3">{profile.intro}</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <GroupBox label="Skills" items={profile.skills} />
-            <GroupBox label="Tools" items={profile.tools} />
-          </div>
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap justify-end gap-2">

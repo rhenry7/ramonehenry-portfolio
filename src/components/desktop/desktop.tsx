@@ -10,9 +10,9 @@ import {
 import { getBinItem, getProject, profile, projectImages, projects } from "@/content/site";
 import { Icon, type IconName } from "./icons";
 import { IconButton } from "./icon-button";
-import { GRID, useIconDrag } from "./use-icon-drag";
 import { PEEK_WIDTH, Peek } from "./peek";
 import { Window, type Placement } from "./window";
+import { scaleOf } from "./scale";
 import { AboutWindow, ArtWindow, BinItemWindow, DesignWindow, ProjectWindow, RecycleBinWindow } from "./contents";
 
 type WinState = {
@@ -78,13 +78,13 @@ function windowDef(id: string): WinDef | null {
         title: "Welcome",
         icon: "computer",
         width: 600,
-        height: 460,
+        height: 250,
         // Centered on the screen, both ways. On
         // narrow screens it stops just right of the icon column so it never
         // covers it (globals.css moves that edge over when the column wraps).
         placement: {
-          left: `max(var(--welcome-left, ${GRID.pad + GRID.cellW + 24}px), calc(50% - 300px))`,
-          top: "calc(50% - 230px)",
+          left: `max(var(--welcome-left, 189px), calc(50% - 300px))`,
+          top: "calc(50% - 125px)",
         },
         render: () => <AboutWindow />,
       };
@@ -163,7 +163,6 @@ const iconGroups: { label: string; items: DesktopItem[]; place: string }[] = [
     place: "max-md:absolute max-md:right-2 max-md:bottom-2 md:absolute md:right-[14px] md:bottom-[4px]",
   },
 ];
-const allIcons = iconGroups.flatMap((g) => g.items);
 
 function initialWindows(project?: string): WinState[] {
   const base: WinState[] = [
@@ -182,16 +181,29 @@ function initialWindows(project?: string): WinState[] {
   return base;
 }
 
-export function Desktop({ initialProject }: { initialProject?: string }) {
+export function Desktop({
+  initialProject,
+  embedded = false,
+}: {
+  initialProject?: string;
+  /** Drawn on the 3D monitor: fill that box instead of the browser window. */
+  embedded?: boolean;
+}) {
   const [wins, setWins] = useState<WinState[]>(() =>
     initialWindows(initialProject),
   );
   const [selected, setSelected] = useState<string | null>(null);
   const [startOpen, setStartOpen] = useState(false);
-  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const zTop = useRef(10);
   const desktopRef = useRef<HTMLElement>(null);
-  const icons = useIconDrag(desktopRef, (id) => setSelected(`desk:${id}`));
+  // Icons used to be draggable; forget any spots saved back then.
+  useEffect(() => {
+    try {
+      for (const k of ["desktop-icon-positions", "desktop-icon-positions-v2"]) window.localStorage.removeItem(k);
+    } catch {
+      // Blocked storage: nothing was saved.
+    }
+  }, []);
 
   // Hover preview for project folders: shown after a short pause, like a tooltip,
   // on whichever side of the icon has room.
@@ -207,7 +219,8 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
       const r = el.getBoundingClientRect();
       const d = desktopRef.current?.getBoundingClientRect();
       if (!d) return;
-      setPeek({ id, left: r.right + PEEK_WIDTH + 8 > d.right, up: r.top + 200 > d.bottom });
+      const s = scaleOf(desktopRef.current);
+      setPeek({ id, left: r.right + (PEEK_WIDTH + 8) * s > d.right, up: r.top + 200 * s > d.bottom });
     }, 350);
   };
 
@@ -276,47 +289,21 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (menuAt) setMenuAt(null);
-      else if (startOpen) setStartOpen(false);
+      if (startOpen) setStartOpen(false);
       else if (active) close(active);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active, startOpen, menuAt, close]);
-
-  // Icons added after someone arranged their desktop have no saved spot yet:
-  // give each the first free place down the left edge.
-  const placed = (() => {
-    if (!icons.positions) return null;
-    const all = { ...icons.positions };
-    for (const item of allIcons) {
-      if (all[item.id]) continue;
-      for (let y = 8; ; y += 80) {
-        const taken = Object.values(all).some((p) => Math.abs(p.x - 8) < 90 && Math.abs(p.y - y) < 70);
-        if (!taken || y > 2000) {
-          all[item.id] = { x: 8, y };
-          break;
-        }
-      }
-    }
-    return all;
-  })();
+  }, [active, startOpen, close]);
 
   const desktopIcon = (item: DesktopItem) => {
-    const pos = placed?.[item.id];
     const project = item.id.startsWith(PROJECT) ? getProject(item.id.slice(PROJECT.length)) : undefined;
-    const drag = icons.handlers(item.id);
     return (
       <li
         key={item.id}
         data-icon-id={item.id}
-        className="relative touch-none"
-        style={icons.positions ? { position: "absolute", left: pos?.x ?? 0, top: pos?.y ?? 0 } : undefined}
-        {...drag}
-        onPointerDown={(e) => {
-          hidePeek();
-          drag.onPointerDown(e);
-        }}
+        className="relative"
+        onPointerDown={hidePeek}
         onPointerEnter={project ? (e) => e.pointerType === "mouse" && showPeek(item.id, e.currentTarget) : undefined}
         onPointerLeave={project ? hidePeek : undefined}
       >
@@ -335,17 +322,13 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
     );
   };
 
-  // Once icons have been dragged they're placed one by one; the lists stop laying them out.
-  const free = icons.positions !== null;
-
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-desktop select-none">
+    <div className={`flex ${embedded ? "h-full" : "h-dvh"} flex-col overflow-hidden bg-desktop select-none`}>
       <main
         ref={desktopRef}
         id="main"
         className="relative min-h-0 flex-1"
         onPointerDown={(e) => {
-          setMenuAt(null);
           if (
             e.target === e.currentTarget ||
             (e.target as HTMLElement).dataset.desktopBg !== undefined
@@ -354,16 +337,6 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
             setStartOpen(false);
           }
         }}
-        onContextMenu={(e) => {
-          // Right-click on empty desktop: the desktop menu (Arrange Icons).
-          const t = e.target as HTMLElement;
-          if (t !== e.currentTarget && t.dataset.desktopBg === undefined)
-            return;
-          e.preventDefault();
-          const box = e.currentTarget.getBoundingClientRect();
-          setStartOpen(false);
-          setMenuAt({ x: e.clientX - box.left, y: e.clientY - box.top });
-        }}
       >
         <h1 className="sr-only">
           {profile.name} — {profile.title}
@@ -371,17 +344,15 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
         <nav
           aria-label="Desktop"
           data-desktop-bg
-          className={free ? "contents" : "flex h-full flex-col flex-wrap content-start gap-x-2 gap-y-1 p-2 pb-24"}
+          className="flex h-full flex-col flex-wrap content-start gap-x-2 gap-y-1 p-2 pb-24"
         >
           {iconGroups.map((g) => (
             <ul
               key={g.label}
               aria-label={g.label}
-              // Empty space inside a stack counts as the desktop (deselect, right-click menu).
+              // Empty space inside a stack counts as the desktop (clicking it deselects).
               data-desktop-bg
-              className={
-                free ? "contents" : `flex flex-col gap-1 md:gap-[8px] ${g.label === "Misc" ? "" : "max-md:contents"} ${g.place}`
-              }
+              className={`flex flex-col gap-1 md:gap-[8px] ${g.label === "Misc" ? "" : "max-md:contents"} ${g.place}`}
             >
               {g.items.map((item) => desktopIcon(item))}
             </ul>
@@ -404,6 +375,8 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
               pos={w.pos}
               z={w.z}
               active={w.id === active}
+              bounce={w.id === "about"}
+              fit={w.id === "about"}
               maximized={w.max}
               minimized={w.min}
               onFocus={() => {
@@ -422,29 +395,6 @@ export function Desktop({ initialProject }: { initialProject?: string }) {
 
         {startOpen && <StartMenu open={open} />}
 
-        {menuAt && (
-          <ul
-            role="menu"
-            className="raised absolute z-[10000] min-w-40 p-1"
-            style={{ left: menuAt.x, top: menuAt.y }}
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            <li role="none">
-              <button
-                type="button"
-                role="menuitem"
-                autoFocus
-                className="menu-item"
-                onClick={() => {
-                  icons.arrange();
-                  setMenuAt(null);
-                }}
-              >
-                Arrange Icons
-              </button>
-            </li>
-          </ul>
-        )}
       </main>
 
       <Taskbar
