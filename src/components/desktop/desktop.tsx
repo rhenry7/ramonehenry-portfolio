@@ -78,13 +78,13 @@ function windowDef(id: string): WinDef | null {
         title: "Welcome",
         icon: "computer",
         width: 600,
-        height: 250,
+        height: 200,
         // Centered on the screen, both ways. On
         // narrow screens it stops just right of the icon column so it never
         // covers it (globals.css moves that edge over when the column wraps).
         placement: {
           left: `max(var(--welcome-left, 189px), calc(50% - 300px))`,
-          top: "calc(50% - 125px)",
+          top: "calc(50% - 100px)",
         },
         render: () => <AboutWindow />,
       };

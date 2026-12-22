@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { artWork, designWork, profile, projectImages, projects, recycleBin, type BinItem, type Project } from "@/content/site";
 import { Diagram } from "@/components/diagram";
 import { Carousel } from "./carousel";
+import { ImageStack } from "./image-stack";
 import { Icon } from "./icons";
 import { IconButton } from "./icon-button";
 
@@ -51,7 +52,9 @@ export function ProjectWindow({ project }: { project: Project }) {
   return (
     <TwoColumn
       images={
-        projectImages(project).length ? (
+        project.stacked ? (
+          <ImageStack images={projectImages(project)} />
+        ) : projectImages(project).length ? (
           <Carousel key={project.slug} images={projectImages(project)} title={project.title} />
         ) : null
       }
@@ -75,7 +78,7 @@ export function ProjectWindow({ project }: { project: Project }) {
               {project.links.map((l) => (
                 <a
                   key={l.href}
-                  className={l.label === "Live app" ? "btn btn-primary" : "btn"}
+                  className={l.label === "Live app" ? "btn btn-primary btn-tease" : "btn"}
                   href={l.href}
                   target="_blank"
                   rel="noopener"
@@ -143,10 +146,7 @@ export function AboutWindow() {
       <div className="scroll flex min-h-0 flex-1 gap-4">
         <Icon name="computer" size={48} className="hidden shrink-0 sm:block" />
         <div className="doc">
-          <p className="text-xs font-bold">
-            {profile.title} · {profile.location}
-          </p>
-          <h2 className="mt-1 text-2xl font-bold leading-tight">
+          <h2 className="text-2xl font-bold leading-tight">
             Hey, I’m <span className="text-title">{profile.firstName}</span>!
           </h2>
           <p className="mt-3">{profile.intro}</p>

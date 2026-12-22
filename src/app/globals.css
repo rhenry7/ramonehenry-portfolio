@@ -164,6 +164,36 @@ body {
     inset -2px -2px var(--light),
     inset 2px 2px var(--shadow);
 }
+/* A button that wants to be clicked: a quick double hop every few seconds, still while hovered. */
+.btn-tease {
+  animation: btn-tease 2.8s ease-in-out 1s infinite;
+}
+.btn-tease:hover,
+.btn-tease:focus-visible,
+.btn-tease:active {
+  animation: none;
+}
+@keyframes btn-tease {
+  0%,
+  24%,
+  100% {
+    translate: 0 0;
+  }
+  6% {
+    translate: 0 -5px;
+  }
+  12% {
+    translate: 0 0;
+  }
+  17% {
+    translate: 0 -2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-tease {
+    animation: none;
+  }
+}
 
 /* Title-bar buttons (minimize / maximize / close) */
 .tbtn {

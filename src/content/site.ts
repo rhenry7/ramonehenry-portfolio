@@ -49,6 +49,8 @@ export type Project = {
   tags?: string[];
   /** Set to true to keep the project in the Misc folder instead of on the desktop. */
   misc?: boolean;
+  /** Show the images one under another instead of in the slider. */
+  stacked?: boolean;
 };
 
 export const profile = {
@@ -60,7 +62,7 @@ export const profile = {
   headline: "Frontend engineer building React, Flutter, and AI-powered products.",
   firstName: "Ramone",
   intro:
-    "I’m a software engineer with 6+ years of shipping production code and 6 years of UX/UI design experience. I work across frontend, full-stack, and mobile (React, TypeScript, Flutter, Dart) and specialize in turning designs into polished products, increasingly with AI and agentic engineering. Let’s get in touch!",
+    "I’m a NYC-based Software Engineer with experience in UX/UI design, full-stack development, and mobile app development.",
   /** "How I work" in the Welcome window. Every item is backed by the résumé. */
   skills: [
     "Frontend and cross-platform apps",
@@ -229,6 +231,7 @@ export const projects: Project[] = [
       { src: "/images/music-iphones-3.jpg", alt: "Two iPhones: search results for One Love, with matching reviews, reviews that match the vibe, and songs to review; and writing a review with a star rating, tags, and review text", label: "Search and Write a review", ratio: 1 },
       { src: "/images/music-iphones-4.jpg", alt: "An iPhone showing Best New Music: album reviews from The Guardian, The Quietus, NME, Pitchfork, Stereogum, and Billboard", label: "Best New Music", ratio: 1 },
     ],
+    stacked: true,
     sections: [
       {
         heading: "Overview",

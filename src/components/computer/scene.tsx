@@ -410,8 +410,10 @@ export default function ComputerScene({
       if (gesture.locked) return;
       const step = e.ctrlKey ? delta * 6 : delta;
       if (step < 0) {
-        // In: zoom the camera to full, then grow the page to fill the window.
-        if (lifted || settledNear()) {
+        // In: zoom the camera to full, then grow the page to fill the window. Once the camera is
+        // headed all the way in, the next push queues the grow, which starts when it arrives,
+        // so a scroll made while it's still settling isn't lost.
+        if (lifted || distTarget <= near * 1.0005) {
           immTarget = Math.min(1, immTarget - step / IMMERSE_RANGE);
           // A clear push in finishes the way in.
           if (immTarget > COMMIT) {
