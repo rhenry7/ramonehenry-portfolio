@@ -17,7 +17,7 @@ If a build stops with a Next.js security notice, upgrade Next.js (`npm install n
 
 - **Desktop** (`src/components/desktop/desktop.tsx`): icons, windows, taskbar, Start menu and the right-click "Arrange Icons" menu.
   - Each project gets a folder icon.
-  - Digital Illustration and Paintings are image galleries inside the Misc folder.
+  - Digital Illustration (on the desktop) and Paintings (inside the Misc folder) are image galleries.
   - The **Recycle Bin** holds smaller games.
   - GitHub and LinkedIn open in a new tab.
 - **Icon layout:** `DEFAULT_LAYOUT` in `desktop.tsx` sets where icons sit on first visit (768 px and wider). Positions are fractions of the screen, `[across, down]` from 0 to 1, so the layout keeps its shape on any screen size. Phones get a simple column.

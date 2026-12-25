@@ -15,34 +15,30 @@ type DiagramDef = {
 
 const diagrams: Record<NonNullable<Section["diagram"]>, DiagramDef> = {
   "music-pipeline": {
-    caption: "For You recommendation pipeline",
+    caption: "How For You picks reviews",
     steps: [
-      { title: "Signals", detail: "Reviews and ratings, plus clicks, dismissals, searches and views" },
-      { title: "Taste vector", detail: "Review text embedded with text-embedding-3-large, weighted by rating", tone: "ai" },
-      { title: "Stage 1, local scoring", detail: "Genre 40%, artist 25%, community rating 15%, album 10%, recency 10%" },
-      { title: "Stage 2, shortlist", detail: "Drop disliked genres, keep the top scores" },
-      { title: "Stage 3, LLM rerank", detail: "GPT-4o mini, with the user's own reviews and taste profile as context", tone: "ai" },
-      { title: "For You feed", detail: "Taste-specific picks" },
-      { title: "Outcome logged", detail: "Reviewed positively or negatively, clicked, or ignored" },
+      { title: "Review posted", detail: "Stars, tags, and text" },
+      { title: "Read the review", detail: "GPT-4o mini pulls out what the writer liked and didn't", tone: "ai" },
+      { title: "Embed it", detail: "Stored with text-embedding-3-small, so similar opinions sit close together", tone: "ai" },
+      { title: "Find candidates", detail: "Similar reviews, similar artists, and listeners with similar taste" },
+      { title: "Rank", detail: "Scored in code, with an optional GPT-4o mini rerank" },
+      { title: "For You feed", detail: "A saved list, with a reason on each card" },
     ],
-    loop: "Outcomes recalibrate the local scoring weights",
+    loop: "Likes, saves, and \u201cNot for me\u201d change what gets picked next",
     legend: ["ai", "loop"],
     chart: `flowchart TD
-  signals["<b>Signals</b><br/>reviews and ratings, plus clicks,<br/>dismissals, searches and views"]
-  taste["<b>Taste vector</b><br/>review text embedded with<br/>text-embedding-3-large,<br/>weighted by rating"]:::ai
-  score["<b>Stage 1: Local scoring</b><br/>genre 40% · artist 25% · rating 15%<br/>album 10% · recency 10%"]
-  shortlist["<b>Stage 2: Shortlist</b><br/>drop disliked genres,<br/>keep the top scores"]
-  rerank["<b>Stage 3: LLM rerank</b><br/>GPT-4o mini, with the<br/>user's own reviews as context"]:::ai
-  feed["<b>For You feed</b><br/>taste-specific picks"]
-  outcome["<b>Outcome logged</b><br/>reviewed +/−, clicked, ignored"]
-  signals --> taste
-  taste --> score
-  taste -- "taste profile" --> rerank
-  score --> shortlist
-  shortlist --> rerank
-  rerank --> feed
-  feed --> outcome
-  outcome -. "recalibrates the weights" .-> score
+  review["<b>Review posted</b><br/>stars, tags, and text"]
+  read["<b>Read the review</b><br/>GPT-4o mini pulls out what<br/>the writer liked and didn't"]:::ai
+  embed["<b>Embed it</b><br/>text-embedding-3-small"]:::ai
+  find["<b>Find candidates</b><br/>similar reviews, similar artists,<br/>listeners with similar taste"]
+  rank["<b>Rank</b><br/>scored in code, with an<br/>optional GPT-4o mini rerank"]
+  feed["<b>For You feed</b><br/>a saved list, with a<br/>reason on each card"]
+  review --> read
+  read --> embed
+  embed --> find
+  find --> rank
+  rank --> feed
+  feed -. "likes, saves, #quot;Not for me#quot;" .-> find
   classDef ai stroke:#000080,stroke-width:2.5px`,
   },
   "rpg-chain": {
@@ -57,27 +53,27 @@ const diagrams: Record<NonNullable<Section["diagram"]>, DiagramDef> = {
     loop: "Repeats for each of four chapters, with full story context",
   },
   "bmo-voice": {
-    caption: "From \u201cHey BMO\u201d to a spoken answer. Everything runs on the Pi except the dashed step.",
+    caption: "From \u201cHey BMO\u201d to a spoken answer. BMO hears and speaks on the Pi.",
     steps: [
       { title: "Listen", detail: "WM8960 mics + a speech detector that keeps learning the room's noise" },
       { title: "Transcribe", detail: "whisper.cpp tiny.en, on the device", tone: "ai" },
       { title: "Wake word", detail: "\u201cHey BMO\u201d matched across two dozen misspellings" },
-      { title: "Match intent", detail: "Rules first, then nearest of 326 example phrasings" },
+      { title: "Match intent", detail: "Rules first, then nearest of 342 example phrasings" },
       { title: "Fill answer", detail: "Template filled from live MTA, weather and ESPN data" },
       { title: "Speak", detail: "Piper voice, kept loaded; common answers made ahead", tone: "ai" },
     ],
-    loop: "Anything that isn\u2019t \u201cHey BMO\u201d goes back to listening. Questions outside BMO\u2019s 43 intents are looked up on Wikipedia, or by Claude with web search, then spoken.",
+    loop: "Anything that isn\u2019t \u201cHey BMO\u201d goes back to listening. Questions outside BMO\u2019s 46 intents are looked up on Wikipedia, or by Claude with web search, then spoken.",
     chart: `flowchart TD
   listen["<b>Listen</b><br/>WM8960 mics + a speech detector<br/>that keeps learning the room's noise"]
   transcribe["<b>Transcribe</b><br/>whisper.cpp tiny.en, on the Pi"]:::ai
-  intent["<b>Match intent</b><br/>rules first, then nearest<br/>of 326 example phrasings"]
-  fill["<b>Fill answer</b><br/>template + live MTA,<br/>weather and ESPN data"]
+  intent["<b>Match intent</b><br/>rules first, then nearest<br/>of 342 example phrasings"]
+  fill["<b>Fill answer</b><br/>template + live MTA,<br/>weather and ESPN data"]:::net
   lookup["<b>Look it up</b><br/>Wikipedia, or Claude<br/>with web search"]:::net
   speak["<b>Speak</b><br/>Piper voice, kept loaded;<br/>common answers made ahead"]:::ai
   listen --> transcribe
   transcribe -- "anything else" --> listen
   transcribe -- "\u201cHey BMO\u201d" --> intent
-  intent -- "one of 43 intents" --> fill
+  intent -- "one of 46 intents" --> fill
   intent -- "outside BMO's world" --> lookup
   fill --> speak
   lookup --> speak

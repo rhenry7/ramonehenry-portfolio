@@ -234,6 +234,8 @@ export default function ComputerScene({
     let screenObj: CSS3DObject | null = null;
     let sheenMat: THREE.MeshPhysicalMaterial | null = null;
     let glassMesh: THREE.Mesh | null = null;
+    // Everything that counts as "the monitor" for the pointer: its casing and the glass.
+    const monitorParts: THREE.Object3D[] = [];
     // The glass is a see-through "hole" while the page sits behind it, and plain tube-black while
     // the page is lifted off it (so the thin dark margin around the picture still looks the same).
     const holeMat = new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0, blending: THREE.NoBlending });
@@ -307,6 +309,8 @@ export default function ComputerScene({
         // but still sits in the depth buffer, so the bezel in front of it covers the page.
         glass.material = holeMat;
         glassMesh = glass;
+        monitorParts.push(glass);
+        if (monitor) monitorParts.push(monitor);
         // A faint reflection on top of the glass.
         sheenMat = new THREE.MeshPhysicalMaterial({
           color: 0x000000,
@@ -352,9 +356,11 @@ export default function ComputerScene({
 
     // The cursor, from -1 to 1 across the window.
     const pointer = { x: 0, y: 0 };
+    let pointerMoved = false;
     const onMove = (e: PointerEvent) => {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+      pointerMoved = true;
     };
     // Zoom with the wheel or a trackpad pinch, except over the page, which scrolls as usual.
     // Over the screen, the wheel scrolls anything in it that can scroll; elsewhere it zooms.
@@ -404,6 +410,7 @@ export default function ComputerScene({
       e.preventDefault();
       setTouched(true);
       hoverAuto = false;
+      hoverView = null;
       if (!lifted) hoverLift = false;
       // Once the page has committed to growing or shrinking, the rest of that swipe (a trackpad's
       // coasting included) is spent, so the next motion only starts after this one.
@@ -450,25 +457,39 @@ export default function ComputerScene({
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("resize", onResize);
 
-    // Pointer onto the screen: zoom in, "enhance" the picture, and carry on until the page fills
-    // the window. Pointer off it before it starts to grow: back to where the view was.
+    // Pointer onto any part of the monitor: zoom in, "enhance" the picture, and carry on until the
+    // page fills the window. Pointer off it before it starts to grow: back to where the view was.
     let hovering = false;
     let hoverAuto = false;
     let restDist = 0;
-    const onEnter = () => {
-      if (!screenObj || hovering) return;
-      hovering = true;
-      // Moving the page on and off the monitor fires enter/leave on its own; that isn't the pointer.
-      if (lifted || performance.now() - droppedAt < 900) return;
-      // The screen growing under the pointer while zooming with the wheel isn't a hover: leave the
-      // wheel in charge instead of jumping.
-      if (performance.now() - lastWheel < 600 || immTarget === 1) return;
+    // The view when the zoom began. While the camera flies in (or back out), "on the monitor" means
+    // where the monitor was then; otherwise it would move out from under the pointer and flicker.
+    let hoverView: THREE.PerspectiveCamera | null = null;
+    const raycaster = new THREE.Raycaster();
+    const cursor = new THREE.Vector2();
+    const overMonitor = () => {
+      if (hoverView && !hoverAuto && Math.abs(dist.x - distTarget) < distTarget * 0.01) hoverView = null;
+      raycaster.setFromCamera(cursor.set(pointer.x, -pointer.y), hoverView ?? camera);
+      return raycaster.intersectObjects(monitorParts, true).length > 0;
+    };
+    const zoomIn = () => {
+      hoverView ??= camera.clone();
       hoverAuto = true;
       hoverLift = !reduceMotion;
       restDist = distTarget;
       distTarget = near;
       immTarget = 1;
       enhance();
+    };
+    const onEnter = () => {
+      if (!screenObj || hovering) return;
+      hovering = true;
+      // The page was just put back on the monitor under the pointer; that isn't a new hover.
+      if (lifted || performance.now() - droppedAt < 900) return;
+      // The monitor growing under the pointer while zooming with the wheel isn't a hover: leave the
+      // wheel in charge instead of jumping.
+      if (performance.now() - lastWheel < 600 || immTarget === 1) return;
+      zoomIn();
     };
     const onLeave = () => {
       if (!hovering) return;
@@ -480,8 +501,18 @@ export default function ComputerScene({
       immTarget = 0;
       distTarget = restDist;
     };
-    screen.addEventListener("pointerenter", onEnter);
-    screen.addEventListener("pointerleave", onLeave);
+    // A click zooms in too, for when the pointer was already resting on the monitor. Zoomed all the
+    // way in, clicks on the screen belong to the page.
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0 || !screenObj || lifted || immTarget === 1) return;
+      if (distTarget <= near * 1.0005 && screen.contains(e.target as Node)) return;
+      onMove(e);
+      if (!overMonitor()) return;
+      hovering = true;
+      zoomIn();
+    };
+    window.addEventListener("pointerdown", onDown);
+    document.documentElement.addEventListener("pointerleave", onLeave);
 
     // Pixelate the picture with the SVG filter, then shrink the pixels to nothing.
     let enhanceFrame = 0;
@@ -525,6 +556,12 @@ export default function ComputerScene({
     const tick = (now: number) => {
       const dt = Math.min(1 / 30, (now - last) / 1000);
       last = now;
+      // At most one hit test per frame, and none while the page is off the monitor.
+      if (screenObj && pointerMoved && !lifted) {
+        pointerMoved = false;
+        if (overMonitor()) onEnter();
+        else onLeave();
+      }
       if (screenObj) {
         // 0 = all the way out, 1 = all the way in.
         const zoom = THREE.MathUtils.smoothstep(THREE.MathUtils.clamp((far - dist.x) / (far - near), 0, 1), 0, 1);
@@ -564,6 +601,8 @@ export default function ComputerScene({
           // Hand the page from the 3D screen to a flat layer at exactly the same spot: all the way
           // in it faces the camera at 1:1, centered in the window.
           lifted = true;
+          // The page now covers the pointer, and still will when it's put back.
+          hovering = true;
           // Where the page is in the window right now: the flat layer starts from there.
           const w = root.clientWidth, h = root.clientHeight;
           camera.updateMatrixWorld();
@@ -604,6 +643,7 @@ export default function ComputerScene({
           if (t < 0.02 && immTarget === 0) {
             // Back onto the monitor.
             lifted = false;
+            hoverView = null;
             imm.x = 0;
             hoverLift = false;
             screen.style.position = "";
@@ -656,8 +696,8 @@ export default function ComputerScene({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("resize", onResize);
-      screen.removeEventListener("pointerenter", onEnter);
-      screen.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("pointerdown", onDown);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
       cancelAnimationFrame(enhanceFrame);
       scene.traverse((o) => {
         const m = o as THREE.Mesh;

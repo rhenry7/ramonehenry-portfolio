@@ -1,11 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { artWork, designWork, profile, projectImages, projects, recycleBin, type BinItem, type Project } from "@/content/site";
 import { Diagram } from "@/components/diagram";
 import { Carousel } from "./carousel";
 import { ImageStack } from "./image-stack";
-import { Icon } from "./icons";
 import { IconButton } from "./icon-button";
 
 /** Material Symbols "chevron-forward-rounded": marks a link that opens in a new tab. */
@@ -31,7 +31,7 @@ function TwoColumn({ text, images }: { text: ReactNode; images: ReactNode | null
     );
   }
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2 overflow-auto p-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.43fr)] md:overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col gap-2 overflow-auto p-1 md:grid md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.43fr)] md:overflow-hidden">
       <div className="shrink-0 md:order-2 md:min-h-0">{images}</div>
       <div className="field scroll doc px-5 py-4 md:order-1 md:min-h-0 max-md:grow max-md:overflow-visible">{text}</div>
     </div>
@@ -93,6 +93,16 @@ export function ProjectWindow({ project }: { project: Project }) {
           {project.sections.map((s) => (
             <section key={s.heading}>
               <Heading>{s.heading}</Heading>
+              {project.stacked && s.image?.src && (
+                <Image
+                  src={s.image.src}
+                  alt={s.image.alt}
+                  width={1200}
+                  height={Math.round(1200 / (s.image.ratio ?? 1))}
+                  sizes="100vw"
+                  className="mt-3 mb-3 block h-auto w-full md:hidden"
+                />
+              )}
               {s.body?.map((para) => (
                 <p key={para} className="mt-2">
                   {para}
@@ -144,7 +154,6 @@ export function AboutWindow() {
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-3">
       <div className="scroll flex min-h-0 flex-1 gap-4">
-        <Icon name="computer" size={48} className="hidden shrink-0 sm:block" />
         <div className="doc">
           <h2 className="text-2xl font-bold leading-tight">
             Hey, I’m <span className="text-title">{profile.firstName}</span>!
@@ -161,7 +170,7 @@ export function AboutWindow() {
   );
 }
 
-/** The Misc folder: paintings, digital illustration, projects marked `misc`, and smaller games. One click opens a window. */
+/** The Misc folder: paintings, projects marked `misc`, and smaller games. One click opens a window. */
 export function RecycleBinWindow({ open }: { open: (id: string) => void }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -173,17 +182,6 @@ export function RecycleBinWindow({ open }: { open: (id: string) => void }) {
             selected={false}
             onSelect={() => {}}
             onOpen={() => open("art")}
-            openOnClick
-            wide
-          />
-        </li>
-        <li>
-          <IconButton
-            icon="paint"
-            label="Digital Illustration"
-            selected={false}
-            onSelect={() => {}}
-            onOpen={() => open("design")}
             openOnClick
             wide
           />

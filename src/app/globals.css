@@ -362,11 +362,17 @@ body {
   }
 }
 
-/* Short screens: the left icon column wraps into a second column, so the
-   Welcome window opens one column further right to keep both visible. */
-@media (min-width: 768px) and (max-height: 780px) {
-  :root {
-    --welcome-left: 270px;
+/* Short desktops: the left icon column (840px tall) wraps into a second column, so
+   the Welcome window opens one column further right to keep both visible. Measured on
+   the desktop itself, which is smaller than the browser window on the 3D monitor. */
+.desktop-area {
+  container: desktop / size;
+}
+@media (min-width: 768px) {
+  @container desktop (max-height: 839.98px) {
+    .desktop-area > * {
+      --welcome-left: 292px;
+    }
   }
 }
 

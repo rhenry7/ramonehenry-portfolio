@@ -88,7 +88,8 @@ export function Window({
 }: {
   id: string;
   title: string;
-  icon: IconName;
+  /** Title bar icon; leave out for none. */
+  icon?: IconName;
   width: number;
   height: number;
   placement: Placement;
@@ -191,7 +192,7 @@ export function Window({
           drag.current = null;
         }}
       >
-        <Icon name={icon} size={16} />
+        {icon && <Icon name={icon} size={16} />}
         <h2 id={titleId} className="min-w-0 flex-1 truncate text-[13px]">
           {title}
         </h2>

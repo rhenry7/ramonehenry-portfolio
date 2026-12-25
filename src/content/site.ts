@@ -91,12 +91,11 @@ export const profile = {
 export const projects: Project[] = [
   {
     slug: "bmo-assistant",
-    misc: true,
     tags: ["Hardware", "3D Printing", "Voice UI", "Python"],
     title: "BMO The Robot: 3D Printed Robot Assistant",
     kicker: "Side project · Hardware, 3D printing, and software",
     summary:
-      "A 3D-printed robot with an offline voice assistant that runs on a Raspberry Pi. It uses AI models on the Pi to hear and speak: neural speech recognition and a neural voice, with no cloud needed. A rule-based intent engine picks the answer, and an optional LLM takes open-ended questions. Its screen shows the time, live NYC train and bus arrivals, weather, and sports scores.",
+      "A 3D-printed desk robot that shows live NYC train and bus times, weather, and sports scores, and answers when you say “Hey BMO.” It hears and speaks on the Raspberry Pi inside.",
     year: "Nov 2026 – Present",
     role: "Solo — hardware, 3D printing, and software",
     stack: [
@@ -113,8 +112,8 @@ export const projects: Project[] = [
     ],
     links: [{ label: "GitHub", href: "https://github.com/rhenry7/bmo-assistant" }],
     gallery: [
-      { src: "/images/bmo-demo-poster.jpg", video: "/images/bmo-demo.mp4", alt: "Demo video: BMO answering a spoken question, its face animating while it talks", label: "Demo video", ratio: 0.5625 },
       { src: "/images/bmo-01.jpg", alt: "The finished BMO on a windowsill, showing live G train and B38 bus arrivals and the weather on its screen", label: "Transit board", ratio: 0.75 },
+      { src: "/images/bmo-demo-poster.jpg", video: "/images/bmo-demo.mp4", alt: "Demo video: BMO answering a spoken question, its face animating while it talks", label: "Demo video", ratio: 0.5625 },
       { src: "/images/bmo-02.jpg", alt: "The printed teal BMO shell with arms and legs, before the screen went in", label: "Printed shell", ratio: 0.75 },
       { src: "/images/bmo-03.jpg", alt: "Early prototype: the touchscreen showing BMO's smile, taped to a battery pack", label: "Face prototype", ratio: 0.75 },
       { src: "/images/bmo-04.jpg", alt: "Raspberry Pi 4 with a fan heatsink mounted on the back of the 4.3-inch touchscreen", label: "Pi on the screen", ratio: 0.75 },
@@ -130,64 +129,52 @@ export const projects: Project[] = [
       {
         heading: "Overview",
         body: [
-          "BMO is a desk robot I designed, printed, wired, and programmed. It runs on a Raspberry Pi 4 behind a 4.3-inch touchscreen inside a 3D-printed BMO body. You swipe between BMO’s face, the time and trains, sports, today, and settings. Ten seconds after the last touch it goes back to the face.",
-          "Say “Hey BMO, when’s the next train?” and it answers out loud. The face shows what it’s doing (listening, thinking, speaking) without captions.",
+          "BMO is a desk robot I designed, printed, wired, and programmed. It’s a Raspberry Pi 4 behind a 4.3-inch touchscreen. I started with a 10.1-inch screen and scaled down because of what the bigger case would cost to print. You swipe between BMO’s face, trains and buses, sports, today, and settings.",
+          "You can also ask it things, like “Hey BMO, when’s the next train?” It answers out loud, and its face shows whether it’s listening, thinking, or speaking.",
+        ],
+      },
+      {
+        heading: "The case",
+        body: [
+          "The case is a remix of Popandsicle’s BMO model, printed on a Bambu Lab P2S. The screen fit the case and the front plate separately, but walls inside the case pushed the plate out when I put all three together. I redesigned the plate to hold the screen and Pi itself, which also left room for the audio board, speaker, and cables.",
+          "There’s no soldering. Code updates go over Wi-Fi, so I don’t have to open it up.",
         ],
       },
       {
         heading: "How the voice works",
         body: [
-          "One small Python server feeds the board and runs the voice loop. Speech recognition and the voice both run on the Pi. Only open-ended lookups need the internet.",
+          "One small Python server listens, speaks, and feeds the screen.",
         ],
         diagram: "bmo-voice",
       },
       {
-        heading: "The model never supplies facts",
+        heading: "Where the answers come from",
         body: [
-          "My first voice build used a small on-device language model (Gemma 3 1B). It got weather and sports answers wrong, so I took it out. Now every question maps to one of 43 intents, and each answer is a template filled in from the same live data the board shows. Dates and times are worked out in code. Questions outside BMO’s world go to Wikipedia, or to Claude with web search if a key is set, within a strict time budget.",
+          "My first version used a small language model on the Pi (Gemma 3 1B). It got weather and sports answers wrong, so I took it out. Now those answers never come from a language model. BMO matches your question to one of 46 it knows and fills in a template with the same live data the screen shows. Anything else goes to Wikipedia, or to Claude with web search if a key is set.",
         ],
       },
       {
-        heading: "From 20 seconds to under 2",
+        heading: "Making it answer faster",
         body: [
-          "On 32-bit Raspberry Pi OS, speech recognition alone took 12–16 seconds per clip. These changes together brought the time to BMO’s first spoken word down to 1.8–5.1 seconds, measured on the Pi:",
+          "The first voice build took about 20 seconds to answer. BMO now starts talking 1.8–5.1 seconds after you stop, measured on the Pi. What changed:",
         ],
         bullets: [
-          "Reflashing to 64-bit.",
-          "Greedy decoding and a short listening window.",
-          "Keeping the Piper voice process loaded.",
-          "Speaking the first part of an answer while the rest is still being made.",
-          "Preparing common answers ahead of time.",
-          "Lower CPU priority for Chromium and Piper, so speech recognition always gets the cores it needs. The face page also only redraws when something changes, which cut its CPU use by about 85%.",
+          "Moved from 32-bit to 64-bit Raspberry Pi OS.",
+          "Switched to greedy decoding and a shorter listening window.",
+          "Kept the voice loaded and prepared common answers ahead of time.",
+          "Started speaking the first part of an answer while the rest is still being made.",
         ],
       },
       {
-        heading: "Hearing “Hey BMO” over a TV",
-        bullets: [
-          "The speech detector only learned the room’s noise during silence, which never comes with a TV on. It now learns the background all the time.",
-          "Whisper writes “BMO” many ways, like “Hey, PMO”. An editable map of greetings and sound-alikes becomes one forgiving pattern. Replayed against 230 overheard lines, it woke on all 7 real questions and nothing else.",
-        ],
-      },
-      {
-        heading: "The body",
+        heading: "Hearing “Hey BMO” with the TV on",
         body: [
-          "The case is a remix of Popandsicle’s BMO model (CC BY-NC-SA), printed on a Bambu Lab P2S. The hard part was holding the screen and Pi. The case and front plate each fit the screen alone, but not all three together. Internal walls pushed the plate out.",
-          "I moved the load to the front plate: hooks at the top, a lock tab, and a ledge under the heatsink. The case keeps only a shallow frame around the screen, which leaves room for the audio board, speaker, and cables. I checked the hooks with a simple stress simulation. Even with BMO lying on its back they hold with a safety factor over 20.",
-        ],
-      },
-      {
-        heading: "No soldering",
-        body: [
-          "Everything connects with plugs, jumper wires, and screws. The WM8960 audio board can’t stack on the Pi because the fan heatsink is in the way, so 11 jumper wires run pin to pin. Wi-Fi and SSH are set up on first boot, and one script deploys code over the network, so the case never has to come apart for an update.",
+          "BMO only learned the room’s noise level when it was quiet, which never happened with a TV on. Now it keeps learning. Speech recognition also hears “BMO” as things like “PMO,” so I keep a list of sound-alikes. Replayed against 230 overheard lines, it woke for all 7 real questions and nothing else.",
         ],
       },
       {
         heading: "How I worked",
-        bullets: [
-          "Logs first: the Pi writes its logs where I can read them on a Mac, and every fix started from them.",
-          "Simulation before hardware: a model of the listening pipeline, using timings measured on the Pi, let me compare changes before deploying them.",
-          "Parallel AI agents with cross-review: I split the optimization pass across Claude Code agents that reviewed each other’s work. The reviews caught real bugs, including a false wake on “IBM, oh well” and a deploy step that would have cut its own SSH connection.",
-          "96 tests cover speech detection, wake words, answers, and the speaking pipeline.",
+        body: [
+          "I started each fix from the Pi’s logs and tried listening changes in a simulation first. For the speed work, several Claude Code agents reviewed each other’s changes and caught real bugs, like BMO waking up on “IBM, oh well.” That version had 96 automated tests.",
         ],
       },
       {
@@ -202,10 +189,10 @@ export const projects: Project[] = [
     slug: "ai-music-recs",
     tags: ["Product Design", "AI Recs", "Flutter", "Mobile"],
     title: "FullStack Flutter Music Tracker",
-    kicker: "Side project · Juxeboxd · Flutter + GenAI",
+    kicker: "Side project · Product design + Flutter",
     summary:
-      "A social music-review app in Flutter whose “For You” feed learns each listener’s taste from what they write. It turns review text into OpenAI embeddings, scores candidates locally, reranks them with an LLM, and recalibrates itself from what users actually engage with.",
-    year: "Aug 2024 – Apr 2026",
+      "Juxeboxd is a social app for reviewing songs and albums. I designed and built it, including a For You feed that tells you why it picked each review.",
+    year: "Aug 2024 – Present",
     role: "Solo — product, design, and engineering",
     stack: [
       "Flutter",
@@ -224,61 +211,57 @@ export const projects: Project[] = [
       { label: "Live app", href: "https://juxeboxd.web.app/" },
       { label: "GitHub", href: "https://github.com/rhenry7/jukebox" },
     ],
-    cover: { alt: "Music tracker app screens", label: "Music tracker — app screens", ratio: 16 / 10 },
-    gallery: [
-      { src: "/images/music-iphones.jpg", alt: "Two iPhones on a light studio background: the Popular feed of song reviews, and the Add page with songs to review and suggested reviewers", label: "Popular feed and Add page", ratio: 1 },
-      { src: "/images/music-iphones-2.jpg", alt: "Two iPhones: the For You feed, with a reason on each card such as Sounds like Oliver Tree, which you rated highly, and a profile with top tracks and the user's reviews", label: "For You feed and Profile", ratio: 1 },
-      { src: "/images/music-iphones-3.jpg", alt: "Two iPhones: search results for One Love, with matching reviews, reviews that match the vibe, and songs to review; and writing a review with a star rating, tags, and review text", label: "Search and Write a review", ratio: 1 },
-      { src: "/images/music-iphones-4.jpg", alt: "An iPhone showing Best New Music: album reviews from The Guardian, The Quietus, NME, Pitchfork, Stereogum, and Billboard", label: "Best New Music", ratio: 1 },
-    ],
+    cover: { src: "/images/juxeboxd-mockup-1-hero.jpg", alt: "Two floating iPhones. The front one shows reviews of Chillin’ and Star Guitar on the Popular feed, the back one shows Best New Music", label: "Home and Best New Music", ratio: 4 / 5 },
     stacked: true,
     sections: [
       {
         heading: "Overview",
         body: [
-          "Juxeboxd is a social app for reviewing albums and songs. Listeners write reviews, follow friends, comment, build playlists (“crates”), and see their own listening analytics, including a genre breakdown and a review heatmap.",
-          "The core is the “For You” feed. Instead of “people also liked” lists, it recommends based on what each person actually writes about music.",
+          "On Juxeboxd you rate a song or album, write a few lines about it, and read what other people wrote. You can follow reviewers, comment, and open songs in Spotify.",
         ],
       },
       {
-        heading: "How the recommender works",
+        heading: "Navigation: five tabs to three",
+        image: { src: "/images/juxeboxd-mockup-2-nav.jpg", alt: "Two iPhones side by side. One shows the Popular feed with Popular, Friends, and For You across the top, the other shows a profile with top tracks", label: "Home and profile", ratio: 4 / 5 },
         body: [
-          "The pipeline applies ideas from Trey Grainger’s AI-Powered Search. Cheap, deterministic scoring narrows the field, and the LLM only sees a short, high-quality list.",
+          "An earlier version had five tabs along the bottom: Home, Discovery, Add, Trending, and Profile. Discovery and Trending both recommended music, and Home already had a For You feed.",
+          "I cut Discovery and Trending to focus on personalized exploration. I wanted there to be a lot to explore, but contained enough that it didn’t turn into chaos.",
+          "The bar is now home, add, and profile. Popular, Friends, and For You sit across the top of home, next to search, with one row of tags that filters all three.",
+        ],
+      },
+      {
+        heading: "From finding a song to reviewing it",
+        image: { src: "/images/juxeboxd-mockup-3-flow.jpg", alt: "Two floating iPhones. The front one shows search results for One Love with Review buttons, the back one shows the review form with stars, tags, and a note", label: "Search and review form", ratio: 4 / 5 },
+        body: [
+          "The Add page suggests songs before you type, along with reviewers to follow. Tap a song there, or tap Review on a search result, and the form opens with it filled in. Stars, tags, and text are all on one screen.",
+        ],
+      },
+      {
+        heading: "Reasons on For You cards",
+        image: { src: "/images/juxeboxd-mockup-4-foryou.jpg", alt: "A tilted iPhone showing the For You feed, with a reason at the top of each review card", label: "For You", ratio: 4 / 5 },
+        body: [
+          "Each card has a line saying why it’s there, based on something you rated or wrote. If a pick is wrong, you can mark it “Not for me.” That song goes away and similar artists rank lower.",
+        ],
+      },
+      {
+        heading: "Search",
+        body: [
+          "Search opens on Best New Music, a list of recent album reviews from Pitchfork, NME, The Guardian, and other sites.",
+          "Once you type, reviews and songs show up on the same page. If there are fewer than three reviews, songs you could review move to the top.",
+        ],
+      },
+      {
+        heading: "How the recommendations work",
+        body: [
+          "When someone posts a review, GPT-4o mini pulls out what they liked and didn’t. The review is stored as OpenAI embeddings, so it can match others that say the same thing in different words. Similar artists come from ListenBrainz.",
+          "This runs on the server ahead of time, so opening For You just loads a saved list.",
         ],
         diagram: "music-pipeline",
-        bullets: [
-          "Signals: explicit reviews and ratings, plus implicit clicks, dismissals, searches, and views, batched and written to Firestore without blocking the UI.",
-          "Taste vector: each review is embedded with text-embedding-3-large, and a user’s vector is the rating-weighted average of their review embeddings. It’s cached in Firestore and refreshed incrementally.",
-          "Stage 1: local scoring weighted across genre (40%), artist (25%), album (10%), community rating (15%), and recency (10%, decaying over 90 days).",
-          "Stage 2: drop reviews in genres the user dislikes and keep the top-scoring shortlist.",
-          "Stage 3: GPT-4o mini reranks the shortlist, using the user’s own review text and taste profile as retrieved context to judge semantic fit rather than tag overlap.",
-        ],
       },
       {
-        heading: "Why embeddings",
+        heading: "Building it",
         body: [
-          "Keywords miss meaning. “Incredible energy, makes me want to dance” and “great workout vibe, perfect beats” describe the same taste but share no words. Embeddings capture that similarity, and at roughly 50 tokens per review, embedding a user’s full history costs fractions of a cent.",
-        ],
-      },
-      {
-        heading: "Learning from its own mistakes",
-        body: [
-          "Every recommendation shown is logged. When a user later reviews, clicks, or ignores it, the outcome is recorded as reviewed positively, reviewed negatively, clicked without review, or ignored. The app then recalibrates each signal’s weight by how often it actually predicted a positive outcome, a lightweight, client-side form of learning to rank.",
-        ],
-      },
-      {
-        heading: "Cost and reliability",
-        bullets: [
-          "Caching at every layer: a 15-minute results cache, taste profiles refreshed incrementally and at most every 7 days, and a local cache keyed to a signature of the user’s preferences.",
-          "Embeddings are batched into single API calls and fall back from text-embedding-3-large to -small when needed.",
-          "Very large histories are capped to recent reviews to keep analysis fast.",
-        ],
-      },
-      {
-        heading: "Building it with an AI agent",
-        body: [
-          "I built the app with Claude Code, guided by a project CLAUDE.md that encodes the rules an agent tends to break. For example, all screens must use one canonical review-card widget instead of re-inlining UI, and the auth-gating rules are spelled out for anonymous users. A separate design-system doc defines the visual language, an editorial “Digital Curator” look with strict token rules.",
-          "Around that: Riverpod for state, unit, widget, and integration tests run in GitHub Actions, a pinned Flutter version, and automatic web deploys to Firebase Hosting. Sign-in supports Google and Apple. Spotify, MusicBrainz, Discogs, and Wikipedia provide music metadata.",
+          "The app is Flutter, Riverpod, and Firebase. I built it with Claude Code, using a rules file and a design-system doc to keep screens consistent. Tests and web deploys run in GitHub Actions.",
         ],
       },
     ],
@@ -320,7 +303,6 @@ export const projects: Project[] = [
   },
   {
     slug: "fatfowl",
-    misc: true,
     tags: ["Illustration", "Animation", "Game Design", "Godot"],
     title: "2D Game Development",
     kicker: "Side project · Godot game",
@@ -382,9 +364,9 @@ export const projects: Project[] = [
     slug: "shleepy",
     tags: ["UX Research", "Design System", "React Native", "Mobile"],
     title: "FullStack React Native Sleep App",
-    kicker: "Side project · Full-stack React Native Sleep App",
+    kicker: "Side project · Product design + React Native",
     summary:
-      "A full-stack sleep app in React Native and Firebase: a dream journal with sleep ratings, a mixer for layering ambient sounds, a sound library, and a guided breathing exercise.",
+      "Shleepy is a sleep app with ambient sounds, a sound mixer, a dream journal, and a breathing exercise. I designed the whole app, then built the main parts in React Native.",
     year: "Sep 2022 – Mar 2023",
     role: "Solo — design and engineering",
     stack: [
@@ -406,63 +388,73 @@ export const projects: Project[] = [
       ratio: 612 / 1200,
     },
     gallery: [
-      { src: "/images/shleepy-01.jpg", alt: "Logo exploration: curvy and rounded sheep marks", label: "Logo exploration", ratio: 1.9459 },
+      { src: "/images/shleepy-27.jpg", alt: "Mixer mockup: Create Your Mix, with a volume slider per sound", label: "Mockup: mixer", ratio: 0.5361 },
+      { src: "/images/shleepy-16.jpg", alt: "User persona: Maria, 28, a journalist who wants to fall asleep faster", label: "Persona: Maria", ratio: 1.5625 },
+      { src: "/images/shleepy-17.jpg", alt: "User persona: Peter, 20, a student who wants to clear his head before bed", label: "Persona: Peter", ratio: 1.5625 },
+      { src: "/images/shleepy-20.jpg", alt: "User flow from trouble sleeping to falling asleep", label: "User flow", ratio: 4.1860 },
       { src: "/images/shleepy-02.jpg", alt: "Sound library mockups: playlists, favorites, and recommended", label: "Mockups: sound library", ratio: 1.7857 },
-      { src: "/images/shleepy-03.jpg", alt: "Mockups of an ambient category, a playlist, and the now-playing screen", label: "Mockups: playlists and player", ratio: 2.9412 },
-      { src: "/images/shleepy-04.jpg", alt: "Meditation mockups: courses, favorites, stories, and the player", label: "Mockups: meditations", ratio: 2.5070 },
+      { src: "/images/shleepy-22.jpg", alt: "Wireframe flow of the sounds and meditation screens", label: "Wireframes: sounds and meditations", ratio: 1.0239 },
+      { src: "/images/shleepy-18.jpg", alt: "Hand-drawn wireframe sketches of the main screens", label: "Sketches", ratio: 2.4759 },
+      { src: "/images/shleepy-14.jpg", alt: "Bottom tab bar: home, journal, mixer, profile", label: "Style guide: tab bar", ratio: 2.5245 },
+      { src: "/images/shleepy-13.jpg", alt: "Toggle switch options", label: "Style guide: toggles", ratio: 2.6393 },
       { src: "/images/shleepy-05.jpg", alt: "Dream journal mockups: entry list, writing an entry, and voice input", label: "Mockups: dream journal", ratio: 2.3286 },
-      { src: "/images/shleepy-06.jpg", alt: "Profile mockups: sleep summary, sleep history with star ratings, and personal details", label: "Mockups: profile and sleep history", ratio: 1.4085 },
       { src: "/images/shleepy-07.jpg", alt: "Alarm mockups: setting a time, the alarm list, wake-up, and rating your sleep", label: "Mockups: alarm", ratio: 2.0642 },
       { src: "/images/shleepy-08.jpg", alt: "Logotype on light and dark, and the sheep icon", label: "Style guide: logotype", ratio: 1.6651 },
+      { src: "/images/shleepy-01.jpg", alt: "Logo exploration: curvy and rounded sheep marks", label: "Logo exploration", ratio: 1.9459 },
+      { src: "/images/shleepy-03.jpg", alt: "Mockups of an ambient category, a playlist, and the now-playing screen", label: "Mockups: playlists and player", ratio: 2.9412 },
+      { src: "/images/shleepy-04.jpg", alt: "Meditation mockups: courses, favorites, stories, and the player", label: "Mockups: meditations", ratio: 2.5070 },
+      { src: "/images/shleepy-06.jpg", alt: "Profile mockups: sleep summary, sleep history with star ratings, and personal details", label: "Mockups: profile and sleep history", ratio: 1.4085 },
       { src: "/images/shleepy-09.jpg", alt: "Typography: ITC Avant Garde Gothic Pro", label: "Style guide: typography", ratio: 1.7110 },
       { src: "/images/shleepy-10.jpg", alt: "Color palette with hex values", label: "Style guide: colors", ratio: 2.0408 },
       { src: "/images/shleepy-11.jpg", alt: "Sound bar component in three states", label: "Style guide: sound bar", ratio: 1.9459 },
       { src: "/images/shleepy-12.jpg", alt: "Color guide: background, neutral, positive, text, accent, and special", label: "Style guide: color roles", ratio: 2.0408 },
-      { src: "/images/shleepy-13.jpg", alt: "Toggle switch options", label: "Style guide: toggles", ratio: 2.6393 },
-      { src: "/images/shleepy-14.jpg", alt: "Bottom tab bar: home, journal, mixer, profile", label: "Style guide: tab bar", ratio: 2.5245 },
       { src: "/images/shleepy-15.jpg", alt: "Six illustrated user avatars", label: "Avatars", ratio: 1.1666 },
-      { src: "/images/shleepy-16.jpg", alt: "User persona: Maria, 28, a journalist who wants to fall asleep faster", label: "Persona: Maria", ratio: 1.5625 },
-      { src: "/images/shleepy-17.jpg", alt: "User persona: Peter, 20, a student who wants to clear his head before bed", label: "Persona: Peter", ratio: 1.5625 },
-      { src: "/images/shleepy-18.jpg", alt: "Hand-drawn wireframe sketches of the main screens", label: "Sketches", ratio: 2.4759 },
       { src: "/images/shleepy-19.jpg", alt: "Website mockups: navigation states and the sign-in screen", label: "Web: navigation and sign-in", ratio: 1.1436 },
-      { src: "/images/shleepy-20.jpg", alt: "User flow from trouble sleeping to falling asleep", label: "User flow", ratio: 4.1860 },
       { src: "/images/shleepy-21.jpg", alt: "Full app flow chart, from download through sign-up, sounds and meditations, alarm, and sleep review", label: "App flow chart", ratio: 0.4361 },
-      { src: "/images/shleepy-22.jpg", alt: "Wireframe flow of the sounds and meditation screens", label: "Wireframes: sounds and meditations", ratio: 1.0239 },
       { src: "/images/shleepy-23.jpg", alt: "Wireframe flow of the dream journal with voice input", label: "Wireframes: dream journal", ratio: 2.7027 },
       { src: "/images/shleepy-24.jpg", alt: "Landing page design: Work hard. Shleep easy.", label: "Web: landing page", ratio: 0.3372 },
       { src: "/images/shleepy-25.gif", alt: "Animated loading screen: Zzzzzz, one moment please", label: "Loading animation", ratio: 1.9449 },
       { src: "/images/shleepy-26.jpg", alt: "Button styles: add, edit, and login", label: "Style guide: buttons", ratio: 2.6393 },
-      { src: "/images/shleepy-27.jpg", alt: "Mixer mockup: Create Your Mix, with a volume slider per sound", label: "Mockup: mixer", ratio: 0.5361 },
     ],
     sections: [
       {
-        heading: "Overview",
+        heading: "Who it’s for",
         body: [
-          "Shleepy helps people wind down and fall asleep. After signing in, you can log how you slept, build your own mix of ambient sounds, pick a track from the sound library, or follow a breathing exercise.",
+          "I made up two personas to design around. They aren’t based on real interviews. Maria wants to fall asleep faster and finds other sleep apps disorganized. Peter wants more control over his sounds, in an app that’s easier to navigate.",
         ],
       },
       {
-        heading: "Design first",
+        heading: "Navigation",
         body: [
-          "Before writing code I designed the app end to end: user personas, sketches, user flows and wireframes, logo explorations, a style guide (ITC Avant Garde Gothic Pro, a night-sky palette of deep navy, purple, and teal, with yellow for highlights), reusable components like the sound bar, toggles, and tab bar, a set of illustrated avatars, high-fidelity mockups of every main screen, a loading animation, and a marketing website.",
-          "The mockups go further than the app I built: they also plan a sleep summary and history, an alarm with a wake-up prompt to rate your sleep, and guided meditation courses.",
+          "The first choice, sounds or meditations, sits at the top of the home screen. From there you pick one and it plays.",
+          "I sketched a few tab bars, including one with Explore and one with Stats. The final design has four tabs: home, journal, mixer, and profile.",
         ],
       },
       {
-        heading: "Features",
+        heading: "Keeping screens simple",
         bullets: [
-          "Accounts: sign up and sign in with Firebase Authentication. Journal entries are tied to the signed-in user.",
-          "Dream journal: write about last night's sleep and rate it with stars. Entries are saved to Firestore, listed newest first, and can be deleted.",
-          "Mixer: five ambient tracks you can play together, each with its own volume slider, to build your own soundscape.",
-          "Sound library: browse and play curated sleep sounds, with the current track and playback state kept in Redux Toolkit.",
-          "Breathing exercise: an animated circle grows and shrinks on a set rhythm, so you can match your breathing to it.",
+          "Mixer: in the mockup, each sound is one row with a volume slider. Its switch is a full circle when it’s on and a crescent moon when it’s off.",
+          "Journal: the mockups let you speak a dream instead of typing it.",
+          "Alarm: the wake-up mockup has Stop, Snooze, and a shortcut to the journal.",
         ],
       },
       {
-        heading: "How it's built",
+        heading: "Style guide",
         body: [
-          "The app is built with Expo, React Native, and TypeScript. React Navigation drives the bottom tabs, with a stack for each area: auth, journal, playlists, and meditation.",
-          "Audio uses two libraries. Expo AV plays the mixer's layered tracks, and React Native Track Player handles playback from the library. The sound files live in Firebase rather than in the app bundle, which keeps the install small; the track list is fetched from Firebase when the app starts.",
+          "I set the colors, type, buttons, toggles, and sound bar in a style guide before building, so the screens share the same parts. I also drew the logo and a set of avatars, and designed a landing page.",
+        ],
+      },
+      {
+        heading: "What I built",
+        body: [
+          "The working app has accounts, a journal with star ratings, a five-sound mixer, a small library of ambient sounds, and a breathing exercise with a circle that grows and shrinks to pace you.",
+          "The alarm, voice entry, sleep history, and meditation courses are designed but not built.",
+        ],
+      },
+      {
+        heading: "How it’s built",
+        body: [
+          "It’s Expo, React Native, and TypeScript, with Firebase for sign-in and journal entries. Expo AV plays the mixer’s layered sounds, and React Native Track Player plays the library from Firebase Storage.",
         ],
       },
     ],
@@ -508,7 +500,7 @@ export const skills: { group: string; items: string[] }[] = [
 ];
 
 /**
- * Digital Illustration slider (in Misc) — one carousel, every slide shown at its own true
+ * Digital Illustration slider (on the desktop) — one carousel, every slide shown at its own true
  * aspect ratio (not cropped to a shared ratio) so each piece displays in full.
  */
 export const designWork: Img[] = [
@@ -524,7 +516,10 @@ export const designWork: Img[] = [
   { src: "/images/design-10.jpg", alt: "Four Mondrian-style robots drawn in blue outlines", label: "Illustration: Mondrian bots", ratio: 1.2422 },
   { src: "/images/design-11.jpg", alt: "Queen of Clubs and Queen of Spades playing cards with illustrated characters", label: "Illustration: playing cards", ratio: 1.2676 },
   { src: "/images/design-11-african-cards.gif", alt: "Animated playing card: a mirrored face card of a bearded man in a striped hat, his robe in red, green, yellow, and black", label: "Illustration: playing cards, animated", ratio: 400 / 720 },
-  { src: "/images/design-12-logos-full.jpg", alt: "Nine logo designs in white on black, including Little Barn, FitKit, What’s Up, Cynthia?, and Female Founders Institute", label: "Logo design", ratio: 2000 / 1383 },
+  { src: "/images/design-13-modernity.gif", alt: "Animation: a giant pixel mouse cursor reaches toward the outstretched hand from Michelangelo's Creation of Adam, on a yellow background", label: "Illustration: Modernity, animated", ratio: 1000 / 607 },
+  { src: "/images/design-14-science.gif", alt: "Animation: a light bulb lights up over a bored scientist, falls and shatters on their head, and their hair shoots out into spikes", label: "Illustration: Science, animated", ratio: 900 / 846 },
+  { src: "/images/design-15-macaw.jpg", alt: "Scarlet macaw built from smooth gradient shapes: a red head and body fading to dark green, with wings going from yellow to blue, on a green background", label: "Illustration: Macaw", ratio: 1546 / 2400 },
+  { src: "/images/design-16-kubrick.jpg", alt: "Flat-color portrait of Stanley Kubrick with grey hair and beard and round orange glasses, on a coral background", label: "Illustration: My Friend Stanley Kubrick", ratio: 1714 / 2400 },
 ];
 
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);

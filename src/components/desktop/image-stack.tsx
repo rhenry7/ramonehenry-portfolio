@@ -7,7 +7,7 @@ export function ImageStack({ images }: { images: Img[] }) {
     <div className="field scroll h-full space-y-1 p-1 max-md:overflow-visible max-md:overscroll-auto">
       {images
         .filter((img) => img.src)
-        .map((img) => (
+        .map((img, i) => (
           <Image
             key={img.src}
             src={img.src!}
@@ -15,7 +15,8 @@ export function ImageStack({ images }: { images: Img[] }) {
             width={1200}
             height={Math.round(1200 / (img.ratio ?? 1))}
             sizes="(min-width: 768px) 50vw, 100vw"
-            className="block h-auto w-full"
+            // On phones only the first shows here; the rest sit beside the text they belong to.
+            className={`block h-auto w-full ${i > 0 ? "max-md:hidden" : ""}`}
           />
         ))}
     </div>

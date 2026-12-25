@@ -126,14 +126,14 @@ const projectItem = (p: (typeof projects)[number]): DesktopItem => ({
 });
 
 /** Order down the left column. Projects missing here go at the end. */
-const PROJECT_ORDER = ["ai-music-recs", "shleepy", "ai-dungeons-and-dragons"];
+const PROJECT_ORDER = ["ai-music-recs", "shleepy", "ai-dungeons-and-dragons", "bmo-assistant", "fatfowl"];
 const rank = (slug: string) => {
   const i = PROJECT_ORDER.indexOf(slug);
   return i === -1 ? PROJECT_ORDER.length : i;
 };
 
 /**
- * The desktop's icons in stacks: "about me" then the projects down the left
+ * The desktop's icons in stacks: "about me", the projects, then Digital Illustration down the left
  * edge (wrapping into a second column on short screens), LinkedIn and GitHub
  * in the top-right corner, and Misc alone in the bottom-right. Every stack uses
  * the same gap, so spacing matches everywhere. Phones get one plain column
@@ -146,6 +146,7 @@ const iconGroups: { label: string; items: DesktopItem[]; place: string }[] = [
     items: [
       { id: "about", icon: "computer", label: "About Me" },
       ...projects.filter((p) => !p.misc).sort((a, b) => rank(a.slug) - rank(b.slug)).map(projectItem),
+      { id: "design", icon: "paint", label: "Digital Illustration" },
     ],
     place: "md:absolute md:left-[14px] md:top-[14px] md:bottom-[4px] md:flex-wrap md:content-start md:gap-x-[16px]",
   },
@@ -223,6 +224,23 @@ export function Desktop({
       setPeek({ id, left: r.right + (PEEK_WIDTH + 8) * s > d.right, up: r.top + 200 * s > d.bottom });
     }, 350);
   };
+
+  // The 3D view moves this page around the document mid-hover, and then the icon never hears the
+  // pointer leave. So while a preview is up, close it as soon as the pointer is anywhere else.
+  const peekId = peek?.id;
+  useEffect(() => {
+    if (!peekId) return;
+    const onMove = (e: Event) => {
+      const icon = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-icon-id]") : null;
+      if (e.type === "wheel" || icon?.dataset.iconId !== peekId) setPeek(null);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("wheel", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("wheel", onMove);
+    };
+  }, [peekId]);
 
   const visible = wins.filter((w) => !w.min);
   const active = visible.length
@@ -327,7 +345,7 @@ export function Desktop({
       <main
         ref={desktopRef}
         id="main"
-        className="relative min-h-0 flex-1"
+        className="desktop-area relative min-h-0 flex-1"
         onPointerDown={(e) => {
           if (
             e.target === e.currentTarget ||
@@ -367,7 +385,7 @@ export function Desktop({
               key={w.id}
               id={w.id}
               title={def.title}
-              icon={def.icon}
+              icon={w.id === "about" ? undefined : def.icon}
               width={def.width}
               height={def.height}
               placement={def.placement}
